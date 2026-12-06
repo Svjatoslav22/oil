@@ -260,7 +260,7 @@ function build(){
   const D=!port,pick=(d,p)=>D?d:p;
   const sx=x=>W/2+(x-W/2)*spread;
   // text sizing & measurement
-  const fsHead=pick(148,72),fsBig=pick(280,96),fsMark=pick(78,50),fsLbl=Math.max(11,pick(20,13)*u);
+  const fsHead=pick(210,96),fsBig=pick(280,96),fsMark=pick(78,50),fsLbl=Math.max(11,pick(20,13)*u);
   $('headline').style.fontSize=fsHead*u+'px';
   $('bigword').style.fontSize=fsBig*u+'px';
   $('mark').style.fontSize=fsMark*u+'px';
@@ -276,7 +276,7 @@ function build(){
   const toFX=px=>(px-ox)/u, toFY=py=>(py-oy)/u;
 
   // field
-  const hill=pick(380,338),hillPx=oy+hill*u,crest=.31;
+  const hill=pick(470,415),hillPx=oy+hill*u,crest=.31;
   const Hpx=Math.max(vw*.5625,W*u*.5625,(vh-hillPx)/(1-crest)+2),Wpx=Hpx/.5625;
   const fw=Wpx/u,fh=fw*asp('field'),ft=(hillPx-crest*Hpx-oy)/u;
   const down=BELOW-ft+40;
@@ -293,7 +293,7 @@ function build(){
   });
 
   // headline
-  const hx=pick(92,22),hy=pick(155,228);
+  const hx=pick(92,22),hy=pick(120,190);
   S.headline=all(i=>[hx,hy+dn(i),0,0,.92]);
 
   // backgrounds
@@ -325,7 +325,7 @@ function build(){
   ING.forEach(n=>{
     const h=hero[n],g=grid[n],c=clus[n],f=fun[n];
     S['i_'+n]=all(i=>{
-      if(i===0)return [h[0],h[1],h[2],h[3],1];
+      if(i===0)return [h[0],h[1]+pick(65,50),h[2],h[3],1];
       if(i===1)return [g[0],g[1],g[2],0,1];
       if(i===2)return [cc[0]+c[0]*k,cc[1]+c[1]*k,c[2]*k,c[3],1];
       return [W/2+f[0]*dxf,top3+f[1]*funH+shifts[i],f[2]*wf,f[3],1];
