@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="uk">
 <head>
 <meta charset="utf-8">
@@ -135,7 +135,9 @@ reg('p_l','cv');reg('p_m','cv');reg('p_r','cv',null,true);
 /* ---------- image pipeline ---------- */
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
 
-function keyWhite(img,maxW){
+let neckC=.62,neckW=.22;
+const PAD={tall:0,short:0};
+function keyWhite(img,maxW,shadowFix){
   const s=Math.min(1,maxW/img.naturalWidth);
   const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
   const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);
@@ -147,6 +149,10 @@ function keyWhite(img,maxW){
     const a=clamp((m-14)/46,0,1);
     if(a>0&&a<1){p[i]=255-(255-r)/a;p[i+1]=255-(255-g)/a;p[i+2]=255-(255-b)/a;}
     p[i+3]=Math.round(a*255);
+    if(shadowFix&&i/4>=c.width*Math.floor(c.height*.88)){
+      const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+      if(mx-mn<22&&(r+g+b)/3>195)p[i+3]=0;
+    }
   }
   x.putImageData(d,0,0);
   return {c,tainted:false};
@@ -171,7 +177,30 @@ function paint(id,src,tainted){
   const t=$(id);t.width=src.width;t.height=src.height;t.getContext('2d').drawImage(src,0,0);
   if(tainted)t.classList.add('mul');
 }
-async function keyedFile(path,maxW){return keyWhite(await loadImg(path),maxW);}
+async function keyedFile(path,maxW,sf){return keyWhite(await loadImg(path),maxW,sf);}
+function measureNeck(c){
+  try{
+    const bw=c.width,bh=c.height,rows=Math.max(1,Math.floor(bh*.08));
+    const d=c.getContext('2d').getImageData(0,0,bw,rows).data;
+    let mn=1e9,mx=-1;
+    for(let y=0;y<rows;y++)for(let x=0;x<bw;x++)if(d[(y*bw+x)*4+3]>25){if(x<mn)mn=x;if(x>mx)mx=x;}
+    if(mx>mn){neckC=((mn+mx)/2)/bw;neckW=(mx-mn)/bw;}
+  }catch(e){}
+}
+async function measurePlinths(){
+  try{
+    const img=await loadImg('https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261124_030106_c6bd583e-b8e6-415e-97de-f03e46986ba5.png&w=2048&q=85');
+    const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
+    const k=img.naturalWidth/2048;
+    const top=(rx,ry,rw,rh)=>{
+      const d=x.getImageData(Math.round(rx*k),Math.round(ry*k),Math.round(rw*k),Math.round(rh*k));
+      for(let y=0;y<d.height;y++){let n=0;for(let xx=0;xx<d.width;xx++)if(d.data[(y*d.width+xx)*4+3]>60)n++;if(n>d.width*.15)return y/d.height;}
+      return 0;
+    };
+    PAD.short=top(87,1556,537,280);PAD.tall=top(1449,1355,502,480);
+  }catch(e){console.warn('plinth measure failed',e);}
+}
 
 async function loadAll(){
   const jobs=[];
@@ -184,7 +213,8 @@ async function loadAll(){
   })());
   ING.forEach(n=>jobs.push((async()=>{const k=await keyedFile(A['i_'+n],1400);paint('i_'+n,trim(k,700),k.tainted);})()));
   jobs.push((async()=>{const k=await keyedFile(A.drop,1400);paint('drop',trim(k,500),k.tainted);})());
-  jobs.push((async()=>{const k=await keyedFile(A.bottle,1400);const t=trim(k,700);['l','m','r'].forEach(s=>paint('bot_'+s,t,k.tainted));})());
+  jobs.push((async()=>{const k=await keyedFile(A.bottle,1400,true);const t=trim(k,700);if(!k.tainted)measureNeck(t);['l','m','r'].forEach(s=>paint('bot_'+s,t,k.tainted));})());
+  jobs.push(measurePlinths());
   jobs.push((async()=>{const k=await keyedFile(A.cap,1200);const t=trim(k,500);['l','m','r'].forEach(s=>paint('cap_'+s,t,k.tainted));})());
   jobs.push((async()=>{
     const img=await loadImg(A.funnel),k=img.naturalWidth/2880;
@@ -330,26 +360,29 @@ function build(){
   const low=pick(420,300),E=BELOW+500;
   const offs=[E,E,E,E,E,E,low,0];
   const pAsp=['p_l','p_m','p_r'].map(asp);
+  const ovl=pick(22,10);
   ['l','m','r'].forEach((s,j)=>{
     const pid='p_'+s,bid='bot_'+s,cid='cap_'+s;
     const ph=pW[j]*pAsp[j];
     S[pid]=all(i=>[pxs[j],pTop[j]+ph/2+offs[i],pW[j],0,1]);
-    const bh7=bW[j]*asp(bid),bt7=pTop[j]+6-bh7;
-    const cw7=.245*bW[j],ch7=cw7*asp(cid),ct7=bt7+.145*bh7-ch7;
+    const stoneTop=pTop[j]+PAD[s==='m'?'short':'tall']*ph;
+    const bh7=bW[j]*asp(bid),bt7=stoneTop+ovl-bh7;
+    const cw7=bW[j]*neckW*1.12,ch7=cw7*asp(cid),ct7=bt7-bh7*.008;
+    const bx7=pxs[j]+(.5-neckC)*bW[j];
     if(s!=='m'){
-      S[bid]=all(i=>[pxs[j]-.12*bW[j],bt7+bh7/2+offs[i],bW[j],0,1]);
+      S[bid]=all(i=>[bx7,bt7+bh7/2+offs[i],bW[j],0,1]);
       S[cid]=all(i=>[pxs[j],ct7+ch7/2+offs[i],cw7,0,1]);
     }else{
-      const bh5=bw5*asp(bid),cw5=.245*bw5,ch5=cw5*asp(cid);
-      const nx=-.12*bw5+W/2;
+      const bh5=bw5*asp(bid),cw5=bw5*neckW*1.12,ch5=cw5*asp(cid);
+      const nx=W/2+(.5-neckC)*bw5;
       S[bid]=all(i=>{
         if(i<=4)return [nx,BELOW+40+bh5/2,bw5,0,1];
         if(i<=6)return [nx,top5+bh5/2,bw5,0,1];
-        return [pxs[j]-.12*bW[j],bt7+bh7/2,bW[j],0,1];
+        return [bx7,bt7+bh7/2,bW[j],0,1];
       });
       S[cid]=all(i=>{
         if(i<=5)return [W/2,ABOVE-ch5+ch5/2-4,cw5,-18,1];
-        if(i===6)return [W/2,top5+.145*bh5-ch5+ch5/2,cw5,0,1];
+        if(i===6)return [W/2,top5-bh5*.008+ch5/2,cw5,0,1];
         return [pxs[j],ct7+ch7/2,cw7,0,1];
       });
     }
