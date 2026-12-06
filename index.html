@@ -272,7 +272,7 @@ function build(){
   const D=!port,pick=(d,p)=>D?d:p;
   const sx=x=>W/2+(x-W/2)*spread;
   // text sizing & measurement
-  const fsHead=pick(210,96),fsBig=pick(280,96),fsMark=pick(116,64),fsLbl=Math.max(11,pick(20,13)*u);
+  const fsHead=pick(210,96),fsBig=pick(280,96),fsMark=pick(96,56),fsLbl=Math.max(11,pick(20,13)*u);
   $('headline').style.fontSize=fsHead*u+'px';
   $('bigword').style.fontSize=fsBig*u+'px';
   $('mark').style.fontSize=fsMark*u+'px'; $('ctaSub').style.fontSize=pick(15,11)*u+'px';
@@ -365,10 +365,10 @@ function build(){
   });
 
   // bottles / caps / plinths
-  const pxs=pick([325,720,1115],[76,195,314]).map(sx);
-  const pTop=pick([645,745,645],[640,710,640]);
-  const pW=pick([390,470,390],[155,195,155]);
-  const bW=pick([295,335,295],[125,145,125]);
+  const pxs=pick([355,720,1085],[76,195,314]).map(sx);
+  const pTop=pick([705,795,705],[675,740,675]);
+  const pW=pick([340,410,340],[145,180,145]);
+  const bW=pick([145,168,145],[68,78,68]);
   const low=pick(420,300),E=BELOW+500;
   const offs=[E,E,E,E,E,E,low,0];
   const pAsp=['p_l','p_m','p_r'].map(asp);
@@ -405,7 +405,7 @@ function build(){
 
   // wordmark
   const navB=$('nav').getBoundingClientRect().bottom;
-  const my=Math.max(pick(175,200),(navB+8-oy)/u+fsMark*.62); const cty=my+fsMark*.55+14+L.ctaBlock.nh/u/2; S.ctaBlock=[0,1,2,3,4,5,6,7].map(i=>[W/2,cty,0,0,i===7?1:0]);
+  const my=Math.max(pick(145,185),(navB+8-oy)/u+fsMark*.62); const cty=my+fsMark*.55+14+L.ctaBlock.nh/u/2; S.ctaBlock=[0,1,2,3,4,5,6,7].map(i=>[W/2,cty,0,0,i===7?1:0]);
   S.mark=all(i=>[W/2,my,0,0,i===7?1:0]);
 
   for(const key in L)L[key].S=S[key];
