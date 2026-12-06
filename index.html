@@ -35,6 +35,9 @@ body{font-family:'Forum',Georgia,serif;color:var(--ink);overflow-x:hidden}
 .plinth{background-image:url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261124_030106_c6bd583e-b8e6-415e-97de-f03e46986ba5.png&w=2048&q=85");background-size:2048px 2048px;background-repeat:no-repeat}
 #p_l,#p_r{z-index:8;width:502px;height:480px;background-position:-1449px -1355px}
 #p_m{z-index:10;width:537px;height:280px;background-position:-87px -1556px}
+.sh{background:radial-gradient(ellipse at center,rgba(45,22,10,.34) 0%,rgba(45,22,10,.12) 48%,rgba(45,22,10,0) 74%);opacity:0}
+#sh_l,#sh_r{z-index:9}
+#sh_m{z-index:11}
 #bot_l,#bot_r,#cap_l,#cap_r{z-index:9}
 #bot_m,#cap_m{z-index:11}
 #fl_l,#fl_r{z-index:12}
@@ -85,10 +88,13 @@ nav .links a{letter-spacing:.08em;min-height:28px}
   <div id="p_l" class="plinth"></div>
   <div id="p_r" class="plinth"></div>
   <div id="p_m" class="plinth"></div>
+  <div id="sh_l" class="sh"></div>
+  <div id="sh_r" class="sh"></div>
   <canvas id="bot_l"></canvas>
   <canvas id="bot_r"></canvas>
   <canvas id="cap_l"></canvas>
   <canvas id="cap_r"></canvas>
+  <div id="sh_m" class="sh"></div>
   <canvas id="bot_m"></canvas>
   <canvas id="cap_m"></canvas>
   <canvas id="fl_l"></canvas>
@@ -130,12 +136,12 @@ reg('field','cv');reg('fl_l','cv');reg('fl_r','cv');
 ING.forEach(n=>{reg('i_'+n,'cv');reg('t_'+n,'tx');});
 reg('drop','cv');reg('funnel','cv');
 reg('p_l','cv');reg('p_m','cv');reg('p_r','cv',null,true);
-['l','m','r'].forEach(s=>{reg('bot_'+s,'cv');reg('cap_'+s,'cv');});
+['l','m','r'].forEach(s=>{reg('bot_'+s,'cv');reg('cap_'+s,'cv');reg('sh_'+s,'cv').shadow=true;});
 
 /* ---------- image pipeline ---------- */
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
 
-let neckC=.62,neckW=.22;
+let neckC=.62,neckW=.22,bodyC=.55;
 const PAD={tall:0,short:0};
 function keyWhite(img,maxW,shadowFix){
   const s=Math.min(1,maxW/img.naturalWidth);
@@ -143,15 +149,17 @@ function keyWhite(img,maxW,shadowFix){
   const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);
   let d;try{d=x.getImageData(0,0,c.width,c.height);}catch(e){return {c,tainted:true};}
   const p=d.data;
+  let bMin=1e9,bMax=-1;
+  if(shadowFix){const ry=Math.floor(c.height*.75);for(let xx=0;xx<c.width;xx++){const q=(ry*c.width+xx)*4;if(p[q]-p[q+2]>35){if(xx<bMin)bMin=xx;if(xx>bMax)bMax=xx;}}}
   for(let i=0;i<p.length;i+=4){
     const r=p[i],g=p[i+1],b=p[i+2];
     const m=Math.max(255-r,255-g,255-b);
     const a=clamp((m-14)/46,0,1);
     if(a>0&&a<1){p[i]=255-(255-r)/a;p[i+1]=255-(255-g)/a;p[i+2]=255-(255-b)/a;}
     p[i+3]=Math.round(a*255);
-    if(shadowFix&&i/4>=c.width*Math.floor(c.height*.88)){
+    if(shadowFix&&i/4>=c.width*Math.floor(c.height*.85)){const xx=(i/4)%c.width;
       const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
-      if(mx-mn<22&&(r+g+b)/3>195)p[i+3]=0;
+      if(bMax<0||xx<bMin-4||xx>bMax+4||(mx-mn<30&&(r+g+b)/3>150))p[i+3]=0;
     }
   }
   x.putImageData(d,0,0);
@@ -185,6 +193,10 @@ function measureNeck(c){
     let mn=1e9,mx=-1;
     for(let y=0;y<rows;y++)for(let x=0;x<bw;x++)if(d[(y*bw+x)*4+3]>25){if(x<mn)mn=x;if(x>mx)mx=x;}
     if(mx>mn){neckC=((mn+mx)/2)/bw;neckW=(mx-mn)/bw;}
+    const ry=Math.floor(bh*.75),r2=c.getContext('2d').getImageData(0,ry,bw,1).data;
+    let a=1e9,b=-1;
+    for(let x=0;x<bw;x++){if(r2[x*4+3]>25&&r2[x*4]-r2[x*4+2]>35){if(x<a)a=x;if(x>b)b=x;}}
+    if(b>a)bodyC=((a+b)/2)/bw;
   }catch(e){}
 }
 async function measurePlinths(){
@@ -369,6 +381,9 @@ function build(){
     const bh7=bW[j]*asp(bid),bt7=stoneTop+ovl-bh7;
     const cw7=bW[j]*neckW*1.12,ch7=cw7*asp(cid),ct7=bt7-bh7*.008;
     const bx7=pxs[j]+(.5-neckC)*bW[j];
+    {const shw=.78*bW[j],shh=pick(18,10),l=L['sh_'+s];l.nw=shw*u;l.nh=shh*u;l.el.style.width=l.nw+'px';l.el.style.height=l.nh+'px';
+     const scx=bx7-bW[j]/2+bodyC*bW[j],scy=bt7+bh7-shh*.3;
+     S['sh_'+s]=all(i=>[scx,scy+(s==='m'?0:offs[i]),shw,0,0]);}
     if(s!=='m'){
       S[bid]=all(i=>[bx7,bt7+bh7/2+offs[i],bW[j],0,1]);
       S[cid]=all(i=>[pxs[j],ct7+ch7/2+offs[i],cw7,0,1]);
@@ -404,7 +419,8 @@ function render(P){
   const i=Math.min(LAST-1,Math.floor(P)),f=P-i;
   for(const key in L){
     const l=L[key],a=l.S[i],b=l.S[i+1];
-    const o=a[4]+(b[4]-a[4])*f;
+    let o=a[4]+(b[4]-a[4])*f;
+    if(l.shadow)o=i===6?clamp((f-.6)/.4,0,1):0;
     l.el.style.opacity=o; if(key==='ctaBlock')l.el.style.pointerEvents=o>.95?'auto':'none';
     if(l.kind==='bg')continue;
     const x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f;
