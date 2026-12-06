@@ -27,8 +27,8 @@ body{font-family:'Forum',Georgia,serif;color:var(--ink);overflow-x:hidden}
 #headline span{display:block}
 #bigword{z-index:3;color:var(--white);line-height:1}
 #mark{z-index:3;color:var(--ink);line-height:1;opacity:0}
-#field{z-index:4}
-.ing{z-index:5}
+#field{z-index:4;filter:saturate(.82) brightness(.93) contrast(.92)}
+.ing{z-index:5;filter:drop-shadow(0 12px 18px rgba(42,18,8,.35))}
 .lbl{z-index:5;color:var(--ink);text-transform:uppercase;letter-spacing:.06em;line-height:1}
 #drop{z-index:6}
 #funnel{z-index:7}
@@ -293,7 +293,7 @@ function build(){
   });
 
   // headline
-  const hx=pick(92,22),hy=pick(224,272);
+  const hx=pick(92,22),hy=pick(155,228);
   S.headline=all(i=>[hx,hy+dn(i),0,0,.92]);
 
   // backgrounds
@@ -309,8 +309,8 @@ function build(){
   const shifts=[0,0,0,0,sh4,sh5,sh5,sh5];
 
   // ingredients
-  const heroD={gold:[300,560,110,-8],dark:[1035,520,106,6],flower:[585,628,100,-4],ground:[1215,612,108,10],cake:[860,575,112,-6],omega:[430,720,82,0]};
-  const heroP={gold:[70,450,68,-8],dark:[300,430,64,6],flower:[180,520,62,-4],ground:[330,560,66,10],cake:[120,610,68,-6],omega:[250,640,52,0]};
+  const heroD={gold:[300,560,155,-8],dark:[1035,520,150,6],flower:[585,628,145,-4],ground:[1215,612,155,10],cake:[860,575,160,-6],omega:[430,720,118,0]};
+  const heroP={gold:[70,450,92,-8],dark:[300,430,88,6],flower:[180,520,86,-4],ground:[330,560,92,10],cake:[120,610,94,-6],omega:[250,640,72,0]};
   const hero=D?heroD:heroP;
   const gridD={gold:[292,355,220],dark:[720,355,225],ground:[1150,355,235],flower:[292,712,190],cake:[720,712,225],omega:[1150,712,175]};
   const gridP={gold:[105,232,135],dark:[285,232,138],ground:[105,440,142],flower:[285,440,118],cake:[105,648,138],omega:[285,648,108]};
