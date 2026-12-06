@@ -10,7 +10,7 @@
 <style>
 :root{--ink:#5a2e1f;--head:#c8653f;--sky1:#fbeee3;--sky2:#f0c9ae;--field:#e9a17c;--prod:#f4d2bb;--white:#fff8f0}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--sky1);overscroll-behavior:none;scrollbar-width:none;user-select:none;-webkit-user-select:none}
+html{background:#FBF9F5;overscroll-behavior:none;scrollbar-width:none;user-select:none;-webkit-user-select:none}
 html::-webkit-scrollbar{display:none}
 body{font-family:'Forum',Georgia,serif;color:var(--ink);overflow-x:hidden}
 #track{width:1px;height:8000px}
@@ -19,16 +19,16 @@ body{font-family:'Forum',Georgia,serif;color:var(--ink);overflow-x:hidden}
 #stage > .bg{width:100%;height:100%;visibility:visible}
 #stage.rdy > *{visibility:visible}
 .loaded #stage{opacity:1}
-#bgSky{background:linear-gradient(180deg,#fbeee3 0%,#f8e2d1 45%,#f0c9ae 100%)}
+#bgSky{background:#FBF9F5}
 #bgField{background:#e9a17c;opacity:0}
-#bgProd{background:#f4d2bb;opacity:0}
+#bgProd{background:#EFECE6;opacity:0}
 .tx{white-space:nowrap;font-family:'Forum',Georgia,serif;font-weight:400}
-#headline{z-index:3;color:var(--head);line-height:.86;letter-spacing:.01em;opacity:.92;transform-origin:0 0;font-weight:400}
+#headline{z-index:3;color:#A85116;line-height:.86;letter-spacing:.01em;opacity:.92;transform-origin:0 0;font-weight:400}
 #headline span{display:block}
 #bigword{z-index:3;color:var(--white);line-height:1}
-#mark{z-index:3;color:var(--ink);line-height:1;opacity:0}
+#mark{z-index:3;color:#26221E;line-height:1;opacity:0}
 #field{z-index:4;filter:saturate(.82) brightness(.93) contrast(.92)}
-.ing{z-index:5;filter:drop-shadow(0 12px 18px rgba(42,18,8,.35))}
+.ing{z-index:5;filter:drop-shadow(0 2px 3px rgba(42,18,8,.4)) drop-shadow(0 14px 16px rgba(42,18,8,.28)) drop-shadow(0 0 1px rgba(42,18,8,.35))}
 .lbl{z-index:5;color:var(--ink);text-transform:uppercase;letter-spacing:.06em;line-height:1}
 #drop{z-index:6}
 #funnel{z-index:7}
@@ -41,7 +41,7 @@ body{font-family:'Forum',Georgia,serif;color:var(--ink);overflow-x:hidden}
 .mul{mix-blend-mode:multiply}
 nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:18px 28px;opacity:0;transition:opacity .6s ease;font-family:'Forum',Georgia,serif}
 .loaded nav{opacity:1}
-nav a{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;font-size:16px;font-family:inherit}
+nav a{color:#26221E;text-decoration:none;display:inline-flex;align-items:center;font-size:16px;font-weight:400;font-family:inherit}
 nav .brand{font-size:22px;min-height:30px}
 nav .links{display:flex;gap:32px}
 nav .links a{letter-spacing:.08em;min-height:28px}
@@ -354,7 +354,7 @@ function build(){
 
   // bottles / caps / plinths
   const pxs=pick([375,720,1065],[76,195,314]).map(sx);
-  const pTop=pick([725,815,725],[695,755,695]);
+  const pTop=pick([770,715,770],[735,720,735]);
   const pW=pick([300,380,300],[136,170,136]);
   const bW=pick([245,280,245],[108,124,108]);
   const low=pick(420,300),E=BELOW+500;
