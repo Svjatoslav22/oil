@@ -273,8 +273,9 @@ function build(){
   // funnel geometry
   const funW=pick(483,330),funH=funW*asp('funnel');
   const top2=pick(660,640),top3=pick(89,150),sh4=pick(-560,-330),sh5=pick(-810,-610);
-  const funTops=[BELOW+60,BELOW+60,top2,top3,top3+sh4,top3+sh5,top3+sh5,top3+sh5];
-  S.funnel=all(i=>[W/2,funTops[i]+funH/2,funW,0,1]);
+  const offTop=ABOVE-funH-60;
+  const funTops=[BELOW+60,BELOW+60,top2,top3,top3+sh4,offTop,offTop,offTop];
+  S.funnel=all(i=>[W/2,funTops[i]+funH/2,funW,0,i>=6?0:1]);
   const shifts=[0,0,0,0,sh4,sh5,sh5,sh5];
 
   // ingredients
@@ -323,9 +324,9 @@ function build(){
 
   // bottles / caps / plinths
   const pxs=pick([375,720,1065],[76,195,314]).map(sx);
-  const pTop=pick([665,785,665],[655,725,655]);
+  const pTop=pick([725,815,725],[695,755,695]);
   const pW=pick([300,380,300],[136,170,136]);
-  const bW=pick([155,175,155],[72,82,72]);
+  const bW=pick([245,280,245],[108,124,108]);
   const low=pick(420,300),E=BELOW+500;
   const offs=[E,E,E,E,E,E,low,0];
   const pAsp=['p_l','p_m','p_r'].map(asp);
@@ -334,21 +335,21 @@ function build(){
     const ph=pW[j]*pAsp[j];
     S[pid]=all(i=>[pxs[j],pTop[j]+ph/2+offs[i],pW[j],0,1]);
     const bh7=bW[j]*asp(bid),bt7=pTop[j]+6-bh7;
-    const cw7=.4*bW[j],ch7=cw7*asp(cid),ct7=bt7+.10*bh7-ch7;
+    const cw7=.245*bW[j],ch7=cw7*asp(cid),ct7=bt7+.145*bh7-ch7;
     if(s!=='m'){
-      S[bid]=all(i=>[pxs[j]-.05*bW[j],bt7+bh7/2+offs[i],bW[j],0,1]);
+      S[bid]=all(i=>[pxs[j]-.12*bW[j],bt7+bh7/2+offs[i],bW[j],0,1]);
       S[cid]=all(i=>[pxs[j],ct7+ch7/2+offs[i],cw7,0,1]);
     }else{
-      const bh5=bw5*asp(bid),cw5=.4*bw5,ch5=cw5*asp(cid);
-      const nx=-.05*bw5+W/2;
+      const bh5=bw5*asp(bid),cw5=.245*bw5,ch5=cw5*asp(cid);
+      const nx=-.12*bw5+W/2;
       S[bid]=all(i=>{
         if(i<=4)return [nx,BELOW+40+bh5/2,bw5,0,1];
         if(i<=6)return [nx,top5+bh5/2,bw5,0,1];
-        return [pxs[j]-.05*bW[j],bt7+bh7/2,bW[j],0,1];
+        return [pxs[j]-.12*bW[j],bt7+bh7/2,bW[j],0,1];
       });
       S[cid]=all(i=>{
         if(i<=5)return [W/2,ABOVE-ch5+ch5/2-4,cw5,-18,1];
-        if(i===6)return [W/2,top5+.10*bh5-ch5+ch5/2,cw5,0,1];
+        if(i===6)return [W/2,top5+.145*bh5-ch5+ch5/2,cw5,0,1];
         return [pxs[j],ct7+ch7/2,cw7,0,1];
       });
     }
