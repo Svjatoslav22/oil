@@ -13,6 +13,12 @@
 html{background:#FBF9F5;overscroll-behavior:none;scrollbar-width:none;user-select:none;-webkit-user-select:none}
 html::-webkit-scrollbar{display:none}
 body{font-family:'Forum',Georgia,serif;color:var(--ink);overflow-x:hidden}
+#scrollHint{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;opacity:0;transition:opacity .6s ease}
+.loaded #scrollHint{opacity:1}
+#hintPill{display:flex;align-items:center;gap:10px;background:rgba(251,238,227,.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(90,46,31,.18);border-radius:999px;padding:8px 18px;color:var(--ink);font-family:inherit;font-size:12px;letter-spacing:.16em;text-transform:uppercase;line-height:1}
+#hintPill .arr{display:inline-block;animation:hintBounce 2s ease-in-out infinite}
+@keyframes hintBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){#hintPill .arr{animation:none}#scrollHint{transition:none}}
 #track{width:1px;height:8000px}
 #stage{position:fixed;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .6s ease}
 #stage > *{position:absolute;left:0;top:0;will-change:transform,opacity;visibility:hidden}
@@ -63,6 +69,7 @@ nav .links a{letter-spacing:.08em;min-height:28px}
   <div class="links"><a href="#">ОЛІЇ</a><a href="#">ВИРОБНИЦТВО</a><a href="#">КАТАЛОГ</a><a href="#">КОНТАКТИ</a></div>
 </nav>
 <div id="track"></div>
+<div id="scrollHint"><div id="hintPill"><span>ГОРТАЙ</span><span class="arr">↓</span></div></div>
 <div id="stage">
   <div id="bgSky" class="bg"></div>
   <div id="bgField" class="bg"></div>
@@ -396,7 +403,7 @@ function build(){
         return [bx7,bt7+bh7/2,bW[j],0,1];
       });
       S[cid]=all(i=>{
-        if(i<=5)return [W/2,ABOVE-ch5+ch5/2-4,cw5,-18,1];
+        if(i<=5)return [W/2,ABOVE-ch5*2-80,cw5,-18,i>=5?1:0];
         if(i===6)return [W/2,top5-bh5*.008+ch5/2,cw5,0,1];
         return [pxs[j],ct7+ch7/2,cw7,0,1];
       });
@@ -414,8 +421,10 @@ function build(){
 
 /* ---------- render ---------- */
 let lastP=-1;
+const hintPill=$('hintPill');
 function render(P){
   P=clamp(P,0,LAST);
+  hintPill.style.opacity=clamp(1-P*4,0,1);
   const i=Math.min(LAST-1,Math.floor(P)),f=P-i;
   for(const key in L){
     const l=L[key],a=l.S[i],b=l.S[i+1];
