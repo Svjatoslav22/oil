@@ -10,7 +10,7 @@
 <style>
 :root{--ink:#5a2e1f;--head:#c8653f;--sky1:#fbeee3;--sky2:#f0c9ae;--field:#e9a17c;--prod:#f4d2bb;--white:#fff8f0}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:#FBF9F5;overscroll-behavior:none;scrollbar-width:none;user-select:none;-webkit-user-select:none}
+html{background:#e8d2c6;overscroll-behavior:none;scrollbar-width:none;user-select:none;-webkit-user-select:none}
 html::-webkit-scrollbar{display:none}
 body{font-family:'Forum',Georgia,serif;color:var(--ink);overflow-x:hidden}
 
@@ -25,15 +25,16 @@ body{font-family:'Forum',Georgia,serif;color:var(--ink);overflow-x:hidden}
 #stage > .bg{width:100%;height:100%;visibility:visible}
 #stage.rdy > *{visibility:visible}
 .loaded #stage{opacity:1}
-#bgSky{background:#FBF9F5}
-#bgField{background:#e9a17c;opacity:0}
-#bgProd{background:#EFECE6;opacity:0}
+#bgSky{background:linear-gradient(180deg,#e8d2c6 0%,#f5dec9 52%,#f4cba4 100%)}
+#bgField{background:linear-gradient(180deg,#eaa57d 0%,#e4976d 55%,#db8960 100%);opacity:0}
+#bgProd{background:linear-gradient(180deg,#f3d7c1 0%,#edc4a4 58%,#e4b18c 100%);opacity:0}
 .tx{white-space:nowrap;font-family:'Forum',Georgia,serif;font-weight:400}
-#headline{z-index:5;text-shadow:0 2px 18px rgba(251,238,227,.45);color:#A85116;line-height:.86;letter-spacing:.01em;opacity:.92;transform-origin:0 0;font-weight:400}
+#headline{z-index:5;text-shadow:0 4px 28px rgba(48,22,10,.38),0 1px 6px rgba(48,22,10,.22);color:#fff9f1;line-height:.88;letter-spacing:.01em;opacity:.96;transform-origin:0 0;font-weight:400}
 #headline span{display:block}
 #bigword{z-index:3;color:var(--white);line-height:1}
-#ctaBlock{z-index:15;display:flex;flex-direction:column;align-items:center;gap:18px;white-space:nowrap;opacity:0;pointer-events:none;font-family:'Forum',Georgia,serif}#ctaSub{text-transform:uppercase;letter-spacing:.14em;color:var(--ink);opacity:.78;line-height:1}#ctaBlock a{border:1px solid var(--ink);background:transparent;color:var(--ink);text-decoration:none;padding:12px 32px;letter-spacing:.12em;font-family:inherit;font-size:16px;line-height:1;border-radius:999px;transition:background .25s ease,color .25s ease}#ctaBlock a:hover{background:var(--ink);color:var(--white)}#mark{z-index:3;color:#26221E;line-height:1;opacity:0}
-#field{z-index:4}
+#ctaBlock{z-index:15;display:flex;flex-direction:column;align-items:center;gap:18px;white-space:nowrap;opacity:0;pointer-events:none;font-family:'Forum',Georgia,serif}#ctaSub{text-transform:uppercase;letter-spacing:.14em;color:var(--ink);opacity:.78;line-height:1}#ctaBlock a{border:1px solid var(--ink);background:transparent;color:var(--ink);text-decoration:none;padding:12px 32px;letter-spacing:.12em;font-family:inherit;font-size:16px;line-height:1;border-radius:999px;transition:background .25s ease,color .25s ease}#ctaBlock a:hover{background:var(--ink);color:var(--white)}#mark{z-index:3;color:var(--ink);line-height:1;opacity:0}
+#field{z-index:4;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,black 14%);mask-image:linear-gradient(to bottom,transparent 0%,black 14%)}
+#scrim{z-index:4;width:75%;height:80%;background:radial-gradient(ellipse at 28% 38%,rgba(48,22,10,.26) 0%,rgba(48,22,10,.10) 45%,rgba(48,22,10,0) 72%)}
 .ing{z-index:5;filter:drop-shadow(0 2px 3px rgba(42,18,8,.4)) drop-shadow(0 14px 16px rgba(42,18,8,.28)) drop-shadow(0 0 1px rgba(42,18,8,.35))}
 .lbl{z-index:5;color:var(--ink);text-transform:uppercase;letter-spacing:.06em;line-height:1}
 #drop{z-index:6}
@@ -78,6 +79,7 @@ nav .links a{letter-spacing:.08em;min-height:28px}
   <div id="bigword" class="tx">ОЛІЯ</div>
   <div id="mark" class="tx">Llineom Oil</div><div id="ctaBlock"><span id="ctaSub">КРАФТОВА ЛЛЯНА ОЛІЯ · СВІЖИЙ ВІДЖИМ</span><a href="#order">ЗАМОВИТИ ОЛІЮ</a></div>
   <canvas id="field"></canvas>
+  <div id="scrim"></div>
   <canvas id="i_gold" class="ing"></canvas>
   <canvas id="i_dark" class="ing"></canvas>
   <canvas id="i_ground" class="ing"></canvas>
@@ -137,7 +139,7 @@ const A={
 const ING=['gold','dark','ground','flower','cake','omega'];
 const L={};
 function reg(id,kind,anchor,flip){const el=$(id);L[id]={el,kind,anchor:anchor||'c',flip:!!flip,nw:1,nh:1,S:null};return L[id];}
-['bgField','bgProd'].forEach(id=>reg(id,'bg'));
+['bgField','bgProd'].forEach(id=>reg(id,'bg'));reg('scrim','bg').scrim=true;
 reg('headline','tx','tl');reg('bigword','tx');reg('mark','tx');reg('ctaBlock','tx');
 reg('field','cv');reg('fl_l','cv');reg('fl_r','cv');
 ING.forEach(n=>{reg('i_'+n,'cv');reg('t_'+n,'tx');});
@@ -312,11 +314,11 @@ function build(){
   });
 
   // headline
-  const hx=pick(92,22),hy=pick(120,190);
-  S.headline=all(i=>[hx,hy+dn(i),0,0,.92]);
+  const hx=pick(92,22),hy=pick(96,165);
+  S.headline=all(i=>[hx,hy+dn(i),0,0,.96]);
 
   // backgrounds
-  S.bgField=all(i=>[0,0,0,0,i>=2?1:0]);
+  S.bgField=all(i=>[0,0,0,0,i>=2?1:0]); S.scrim=all(i=>[0,0,0,0,0]);
   S.bgProd=all(i=>[0,0,0,0,i>=5?1:0]);
 
   // funnel geometry
@@ -430,6 +432,7 @@ function render(P){
     const l=L[key],a=l.S[i],b=l.S[i+1];
     let o=a[4]+(b[4]-a[4])*f;
     if(l.shadow)o=i===6?clamp((f-.6)/.4,0,1):0;
+    if(l.scrim)o=clamp(1-P*2,0,1);
     l.el.style.opacity=o; if(key==='ctaBlock')l.el.style.pointerEvents=o>.95?'auto':'none';
     if(l.kind==='bg')continue;
     const x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f;
