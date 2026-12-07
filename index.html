@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Forum&subset=cyrillic,latin&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#5a2e1f;--head:#c8653f;--sky1:#fbeee3;--sky2:#f0c9ae;--field:#e9a17c;--prod:#f4d2bb;--white:#fff8f0}
+:root{--ink:#421e12;--head:#c8653f;--sky1:#fbeee3;--sky2:#f0c9ae;--field:#e9a17c;--prod:#f4d2bb;--white:#fff8f0}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:#e8d2c6;overscroll-behavior:none;scrollbar-width:none;user-select:none;-webkit-user-select:none}
 html::-webkit-scrollbar{display:none}
@@ -19,6 +19,13 @@ body{font-family:'Forum',Georgia,serif;color:var(--ink);overflow-x:hidden}
 
 
 
+#scrollCue{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;opacity:0;transition:opacity .6s ease}
+.loaded #scrollCue{opacity:1}
+#scrollCueInner{display:flex;flex-direction:column;align-items:center;gap:8px}
+#scrollCueInner span{font-size:11px;letter-spacing:.2em;color:#fff9f1;text-transform:uppercase;text-shadow:0 1px 8px rgba(45,20,8,.55);line-height:1}
+#scrollCueInner i{display:block;width:1px;height:22px;background:#fff9f1;box-shadow:0 1px 6px rgba(45,20,8,.4);transform-origin:top center;animation:cueSlide 2.2s ease-in-out infinite}
+@keyframes cueSlide{0%,100%{opacity:.45;transform:scaleY(.75) translateY(0)}50%{opacity:1;transform:scaleY(1) translateY(4px)}}
+@media (prefers-reduced-motion:reduce){#scrollCueInner i{animation:none}#scrollCue{transition:none}}
 #track{width:1px;height:8000px}
 #stage{position:fixed;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .6s ease}
 #stage > *{position:absolute;left:0;top:0;will-change:transform,opacity;visibility:hidden}
@@ -32,10 +39,10 @@ body{font-family:'Forum',Georgia,serif;color:var(--ink);overflow-x:hidden}
 #headline{z-index:5;text-shadow:0 4px 28px rgba(48,22,10,.38),0 1px 6px rgba(48,22,10,.22);color:#fff9f1;line-height:.88;letter-spacing:.01em;opacity:.96;transform-origin:0 0;font-weight:400}
 #headline span{display:block}
 #bigword{z-index:3;color:var(--white);line-height:1}
-#ctaBlock{z-index:15;display:flex;flex-direction:column;align-items:center;gap:18px;white-space:nowrap;opacity:0;pointer-events:none;font-family:'Forum',Georgia,serif}#ctaSub{text-transform:uppercase;letter-spacing:.14em;color:var(--ink);opacity:.78;line-height:1}#ctaBlock a{border:1px solid var(--ink);background:transparent;color:var(--ink);text-decoration:none;padding:12px 32px;letter-spacing:.12em;font-family:inherit;font-size:16px;line-height:1;border-radius:999px;transition:background .25s ease,color .25s ease}#ctaBlock a:hover{background:var(--ink);color:var(--white)}#mark{z-index:3;color:var(--ink);line-height:1;opacity:0}
+#ctaBlock{z-index:15;display:flex;flex-direction:column;align-items:center;gap:18px;white-space:nowrap;opacity:0;pointer-events:none;font-family:'Forum',Georgia,serif}#ctaSub{text-transform:uppercase;letter-spacing:.14em;color:var(--ink);opacity:.92;line-height:1}#ctaBlock a{border:1px solid #421e12;background:#421e12;color:#fff9f1;text-decoration:none;padding:14px 38px;letter-spacing:.14em;font-family:inherit;font-size:15px;line-height:1;border-radius:999px;box-shadow:0 8px 24px rgba(66,30,18,.22);transition:background .25s ease,border-color .25s ease,transform .25s ease,box-shadow .25s ease}#ctaBlock a:hover{background:#2d130a;border-color:#2d130a;transform:translateY(-2px);box-shadow:0 12px 28px rgba(45,19,10,.28)}#mark{z-index:3;color:var(--ink);line-height:1;opacity:0}
 #field{z-index:4;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,black 14%);mask-image:linear-gradient(to bottom,transparent 0%,black 14%)}
 #scrim{z-index:4;width:75%;height:80%;background:radial-gradient(ellipse at 28% 38%,rgba(48,22,10,.26) 0%,rgba(48,22,10,.10) 45%,rgba(48,22,10,0) 72%)}
-.ing{z-index:5;filter:drop-shadow(0 2px 3px rgba(42,18,8,.4)) drop-shadow(0 14px 16px rgba(42,18,8,.28)) drop-shadow(0 0 1px rgba(42,18,8,.35))}
+.ing{z-index:5;filter:drop-shadow(0 14px 20px rgba(55,24,10,.24))}
 .lbl{z-index:5;color:var(--ink);text-transform:uppercase;letter-spacing:.06em;line-height:1}
 #drop{z-index:6}
 #funnel{z-index:7}
@@ -50,7 +57,7 @@ body{font-family:'Forum',Georgia,serif;color:var(--ink);overflow-x:hidden}
 .mul{mix-blend-mode:multiply}
 nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:18px 28px;opacity:0;transition:opacity .6s ease;font-family:'Forum',Georgia,serif}
 .loaded nav{opacity:1}
-nav a{color:#26221E;text-decoration:none;display:inline-flex;align-items:center;font-size:16px;font-weight:400;font-family:inherit}
+nav a{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;font-size:16px;font-weight:400;font-family:inherit}
 nav .brand{font-size:22px;min-height:30px}
 nav .links{display:flex;gap:32px}
 nav .links a{letter-spacing:.08em;min-height:28px}
@@ -69,6 +76,7 @@ nav .links a{letter-spacing:.08em;min-height:28px}
   <div class="links"><a href="#">ОЛІЇ</a><a href="#">ВИРОБНИЦТВО</a><a href="#">КАТАЛОГ</a><a href="#">КОНТАКТИ</a></div>
 </nav>
 <div id="track"></div>
+<div id="scrollCue"><div id="scrollCueInner"><span>ГОРТАЙТЕ ВНИЗ</span><i></i></div></div>
 
 <div id="stage">
   <div id="bgSky" class="bg"></div>
@@ -138,7 +146,7 @@ function reg(id,kind,anchor,flip){const el=$(id);L[id]={el,kind,anchor:anchor||'
 ['bgField','bgProd'].forEach(id=>reg(id,'bg'));reg('scrim','bg').scrim=true;
 reg('headline','tx','tl');reg('bigword','tx');reg('mark','tx');reg('ctaBlock','tx');
 reg('field','cv');
-ING.forEach(n=>{reg('i_'+n,'cv');reg('t_'+n,'tx');});
+ING.forEach((n,idx)=>{reg('i_'+n,'cv').stagger=idx*.06;reg('t_'+n,'tx');});
 reg('drop','cv');reg('funnel','cv');
 reg('p_l','cv');reg('p_m','cv');reg('p_r','cv',null,true);
 ['l','m','r'].forEach(s=>{reg('bot_'+s,'cv');reg('cap_'+s,'cv');reg('sh_'+s,'cv').shadow=true;});
@@ -162,7 +170,10 @@ function keyWhite(img,maxW,shadowFix){
     const a=clamp((m-14)/46,0,1);
     if(a>0&&a<1){p[i]=255-(255-r)/a;p[i+1]=255-(255-g)/a;p[i+2]=255-(255-b)/a;}
     p[i+3]=Math.round(a*255);
-    if(shadowFix&&i/4>=c.width*Math.floor(c.height*.85)){const xx=(i/4)%c.width;
+    if(shadowFix==='ing'){
+      const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+      if(mx-mn<18&&(r+g+b)/3>205)p[i+3]=0;
+    }else if(shadowFix&&i/4>=c.width*Math.floor(c.height*.85)){const xx=(i/4)%c.width;
       const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
       if(bMax<0||xx<bMin-4||xx>bMax+4||(mx-mn<30&&(r+g+b)/3>150))p[i+3]=0;
     }
@@ -222,7 +233,7 @@ async function measurePlinths(){
 async function loadAll(){
   const jobs=[];
   jobs.push((async()=>{const img=await loadImg(A.field),s=Math.min(1,1920/img.naturalWidth),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);paint('field',c,false);})());
-  ING.forEach(n=>jobs.push((async()=>{const k=await keyedFile(A['i_'+n],1400);paint('i_'+n,trim(k,700),k.tainted);})()));
+  ING.forEach(n=>jobs.push((async()=>{const k=await keyedFile(A['i_'+n],1400,'ing');paint('i_'+n,trim(k,700),k.tainted);})()));
   jobs.push((async()=>{const k=await keyedFile(A.drop,1400);paint('drop',trim(k,500),k.tainted);})());
   jobs.push((async()=>{const k=await keyedFile(A.bottle,1400,true);const t=trim(k,700);if(!k.tainted)measureNeck(t);['l','m','r'].forEach(s=>paint('bot_'+s,t,k.tainted));})());
   jobs.push(measurePlinths());
@@ -274,7 +285,10 @@ function build(){
   const fsHead=pick(210,96),fsBig=pick(280,96),fsMark=pick(96,56),fsLbl=Math.max(11,pick(20,13)*u);
   $('headline').style.fontSize=fsHead*u+'px';
   $('bigword').style.fontSize=fsBig*u+'px';
-  $('mark').style.fontSize=fsMark*u+'px'; $('ctaSub').style.fontSize=pick(15,11)*u+'px';
+  $('mark').style.fontSize=fsMark*u+'px';
+  $('ctaSub').style.fontSize=Math.max(pick(13,11),pick(16,12)*u)+'px';
+  document.querySelector('#ctaBlock a').style.fontSize=Math.max(13,15*u)+'px';
+  document.querySelectorAll('nav .links a').forEach(a=>a.style.fontSize=Math.max(pick(13,12),pick(15,12)*u)+'px');
   document.querySelectorAll('.lbl').forEach(e=>e.style.fontSize=fsLbl+'px');
   for(const k in L){const l=L[k];
     if(l.kind==='tx'){l.nw=l.el.offsetWidth;l.nh=l.el.offsetHeight;}
@@ -318,22 +332,19 @@ function build(){
   const gridD={gold:[292,355,220],dark:[720,355,225],ground:[1150,355,235],flower:[292,712,190],cake:[720,712,225],omega:[1150,712,175]};
   const gridP={gold:[105,232,135],dark:[285,232,138],ground:[105,440,142],flower:[285,440,118],cake:[105,648,138],omega:[285,648,108]};
   const grid=D?gridD:gridP;
-  const lblD={gold:188,dark:188,ground:188,flower:548,cake:548,omega:548};
-  const lblP={gold:140,dark:140,ground:348,flower:348,cake:556,omega:556};
-  const lblY=D?lblD:lblP;
   const cc=pick([720,175],[195,190]),k=pick(1,.6);
   const clus={gold:[-75,-15,115,-12],dark:[65,-25,105,10],ground:[-5,30,125,4],flower:[-30,-40,100,-8],cake:[45,25,110,8],omega:[-60,40,85,0]};
   const fun={gold:[-85,.10,120,-6],dark:[90,.11,110,8],ground:[0,.17,164,3],flower:[-60,.25,96,-10],cake:[65,.26,110,7],omega:[0,.31,96,0]};
-  const wf=pick(1,.57),dxf=funW/483;
+  const dxf=funW/483;
   ING.forEach(n=>{
     const h=hero[n],g=grid[n],c=clus[n],f=fun[n];
     S['i_'+n]=all(i=>{
       if(i===0)return [h[0],h[1]+pick(65,50),h[2],h[3],1];
       if(i===1)return [g[0],g[1],g[2],0,1];
       if(i===2)return [cc[0]+c[0]*k,cc[1]+c[1]*k,c[2]*k,c[3],1];
-      return [W/2+f[0]*dxf,top3+f[1]*funH+shifts[i],f[2]*wf,f[3],1];
+      return [W/2+f[0]*dxf,top3+f[1]*funH+shifts[i],c[2]*k*.55,f[3],0];
     });
-    const gx=g[0],ly=lblY[n];
+    const gx=g[0],ly=g[1]-(g[2]*asp('i_'+n))/2-pick(26,18);
     S['t_'+n]=all(i=>{
       if(i===0)return [gx,ly+24,0,0,0];
       if(i===1)return [gx,ly,0,0,1];
@@ -405,25 +416,35 @@ function build(){
 
 /* ---------- render ---------- */
 let lastP=-1;
+const cueInner=$('scrollCueInner');
 
 function render(P){
   P=clamp(P,0,LAST);
+  cueInner.style.opacity=clamp(1-P*4,0,1);
 
   const i=Math.min(LAST-1,Math.floor(P)),f=P-i;
   for(const key in L){
     const l=L[key],a=l.S[i],b=l.S[i+1];
-    let o=a[4]+(b[4]-a[4])*f;
+    const lf=i===2&&l.stagger!==undefined?clamp((f-l.stagger)/.7,0,1):f;
+    let o=a[4]+(b[4]-a[4])*lf;
     if(l.shadow)o=i===6?clamp((f-.6)/.4,0,1):0;
     if(l.scrim)o=clamp(1-P*2,0,1);
     l.el.style.opacity=o; if(key==='ctaBlock')l.el.style.pointerEvents=o>.95?'auto':'none';
     if(l.kind==='bg')continue;
-    const x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f;
+    let x=a[0]+(b[0]-a[0])*lf,y=a[1]+(b[1]-a[1])*lf;
+    if(key==='bot_m'){
+      let dy=0,g=0;
+      if(P>=4.85&&P<5){const t=(P-4.85)/.15;dy=4*Math.sin(t*Math.PI/2);g=t;}
+      else if(P>=5&&P<=5.25){if(P<=5.2)dy=4*Math.cos(((P-5)/.2)*Math.PI/2);g=1-(P-5)/.25;}
+      y+=dy;
+      l.el.style.filter=g>.005?`brightness(${(1+.08*g).toFixed(3)}) drop-shadow(0 0 ${(18*g).toFixed(1)}px rgba(235,168,52,${(.35*g).toFixed(3)}))`:'';
+    }
     const px=ox+x*u,py=oy+y*u;
     if(l.kind==='tx'){
       const tx=l.anchor==='tl'?px:px-l.nw/2,ty=l.anchor==='tl'?py:py-l.nh/2;
       l.el.style.transform=`translate3d(${tx}px,${ty}px,0)`;
     }else{
-      const w=a[2]+(b[2]-a[2])*f,r=a[3]+(b[3]-a[3])*f;
+      const w=a[2]+(b[2]-a[2])*lf,r=a[3]+(b[3]-a[3])*lf;
       const s=w*u/l.nw;
       l.el.style.transform=`translate3d(${px-l.nw/2}px,${py-l.nh/2}px,0) rotate(${r}deg) scale(${l.flip?-s:s},${s})`;
     }
