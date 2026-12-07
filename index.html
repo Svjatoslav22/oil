@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="uk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Llineom Oil — Свіжа Олія</title>
+<title>Llineom Oil — Лляна Олія</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Forum&subset=cyrillic,latin&display=swap" rel="stylesheet">
@@ -47,7 +47,6 @@ body{font-family:'Forum',Georgia,serif;color:var(--ink);overflow-x:hidden}
 #sh_m{z-index:11}
 #bot_l,#bot_r,#cap_l,#cap_r{z-index:9}
 #bot_m,#cap_m{z-index:11}
-#fl_l,#fl_r{z-index:12}
 .mul{mix-blend-mode:multiply}
 nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:18px 28px;opacity:0;transition:opacity .6s ease;font-family:'Forum',Georgia,serif}
 .loaded nav{opacity:1}
@@ -75,7 +74,7 @@ nav .links a{letter-spacing:.08em;min-height:28px}
   <div id="bgSky" class="bg"></div>
   <div id="bgField" class="bg"></div>
   <div id="bgProd" class="bg"></div>
-  <h1 id="headline" class="tx"><span>СВІЖА</span><span>ОЛІЯ</span></h1>
+  <h1 id="headline" class="tx"><span>ЛЛЯНА</span><span>ОЛІЯ</span></h1>
   <div id="bigword" class="tx">ОЛІЯ</div>
   <div id="mark" class="tx">Llineom Oil</div><div id="ctaBlock"><span id="ctaSub">КРАФТОВА ЛЛЯНА ОЛІЯ · СВІЖИЙ ВІДЖИМ</span><a href="#order">ЗАМОВИТИ ОЛІЮ</a></div>
   <canvas id="field"></canvas>
@@ -106,8 +105,6 @@ nav .links a{letter-spacing:.08em;min-height:28px}
   <div id="sh_m" class="sh"></div>
   <canvas id="bot_m"></canvas>
   <canvas id="cap_m"></canvas>
-  <canvas id="fl_l"></canvas>
-  <canvas id="fl_r"></canvas>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
@@ -122,7 +119,6 @@ history.scrollRestoration='manual';
 
 const A={
   field:'./assets/flax_field_16x9.jpg',
-  corners:'./assets/Gemini_Generated_Image_mye3t1mye3t1mye3.jpg',
   i_gold:'./assets/Gemini_Generated_Image_rivvpvrivvpvrivv.jpg',
   i_dark:'./assets/Gemini_Generated_Image_u7xu8nu7xu8nu7xu.jpg',
   i_ground:'./assets/Gemini_Generated_Image_bqegv0bqegv0bqeg.jpg',
@@ -141,7 +137,7 @@ const L={};
 function reg(id,kind,anchor,flip){const el=$(id);L[id]={el,kind,anchor:anchor||'c',flip:!!flip,nw:1,nh:1,S:null};return L[id];}
 ['bgField','bgProd'].forEach(id=>reg(id,'bg'));reg('scrim','bg').scrim=true;
 reg('headline','tx','tl');reg('bigword','tx');reg('mark','tx');reg('ctaBlock','tx');
-reg('field','cv');reg('fl_l','cv');reg('fl_r','cv');
+reg('field','cv');
 ING.forEach(n=>{reg('i_'+n,'cv');reg('t_'+n,'tx');});
 reg('drop','cv');reg('funnel','cv');
 reg('p_l','cv');reg('p_m','cv');reg('p_r','cv',null,true);
@@ -226,12 +222,6 @@ async function measurePlinths(){
 async function loadAll(){
   const jobs=[];
   jobs.push((async()=>{const img=await loadImg(A.field),s=Math.min(1,1920/img.naturalWidth),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);paint('field',c,false);})());
-  jobs.push((async()=>{
-    const k=await keyedFile(A.corners,2000),w=k.c.width,h=k.c.height;
-    const rl={x:0,y:Math.round(h*.25),w:Math.round(w*.42),h:h-Math.round(h*.25)};
-    const rr={x:w-rl.w,y:rl.y,w:rl.w,h:rl.h};
-    paint('fl_l',trim(k,900,rl),k.tainted);paint('fl_r',trim(k,900,rr),k.tainted);
-  })());
   ING.forEach(n=>jobs.push((async()=>{const k=await keyedFile(A['i_'+n],1400);paint('i_'+n,trim(k,700),k.tainted);})()));
   jobs.push((async()=>{const k=await keyedFile(A.drop,1400);paint('drop',trim(k,500),k.tainted);})());
   jobs.push((async()=>{const k=await keyedFile(A.bottle,1400,true);const t=trim(k,700);if(!k.tainted)measureNeck(t);['l','m','r'].forEach(s=>paint('bot_'+s,t,k.tainted));})());
@@ -304,14 +294,6 @@ function build(){
   const dn=i=>i>=1?down:0;
   S.field=all(i=>[W/2,ft+fh/2+dn(i),fw,0,1]);
 
-  // flax corners
-  const flW=pick(340,145);
-  ['l','r'].forEach(s=>{
-    const id='fl_'+s,wpx=flW*u,hpx=wpx*asp(id);
-    const leftPx=s==='l'?-.04*wpx:vw-.96*wpx,topPx=vh-.88*hpx;
-    const cx=toFX(leftPx+wpx/2),cy=toFY(topPx+hpx/2);
-    S[id]=all(i=>[cx,cy+dn(i),flW,0,1]);
-  });
 
   // headline
   const hx=pick(92,22),hy=pick(96,165);
