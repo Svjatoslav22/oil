@@ -40,10 +40,11 @@ body{font-family:'Forum',Georgia,serif;color:var(--ink);overflow-x:hidden}
 #headline span{display:block}
 #bigword{z-index:3;color:var(--white);line-height:1}
 #ctaBlock{z-index:15;display:flex;flex-direction:column;align-items:center;gap:18px;white-space:nowrap;opacity:0;pointer-events:none;font-family:'Forum',Georgia,serif}#ctaSub{text-transform:uppercase;letter-spacing:.14em;color:var(--ink);opacity:.92;line-height:1}#ctaBlock a{border:1px solid #421e12;background:#421e12;color:#fff9f1;text-decoration:none;padding:14px 38px;letter-spacing:.14em;font-family:inherit;font-size:15px;line-height:1;border-radius:999px;box-shadow:0 8px 24px rgba(66,30,18,.22);transition:background .25s ease,border-color .25s ease,transform .25s ease,box-shadow .25s ease}#ctaBlock a:hover{background:#2d130a;border-color:#2d130a;transform:translateY(-2px);box-shadow:0 12px 28px rgba(45,19,10,.28)}#mark{z-index:3;color:var(--ink);line-height:1;opacity:0}
-#field{z-index:4;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,black 14%);mask-image:linear-gradient(to bottom,transparent 0%,black 14%)}
+#field{z-index:4;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.45) 14%,black 26%);mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.45) 14%,black 26%)}
+#horizonBand{z-index:4;width:100%;height:26vh;background:linear-gradient(180deg,rgba(44,26,17,0) 0%,rgba(44,26,17,.18) 48%,rgba(44,26,17,0) 100%)}
 #scrim{z-index:4;width:75%;height:80%;background:radial-gradient(ellipse at 28% 38%,rgba(48,22,10,.26) 0%,rgba(48,22,10,.10) 45%,rgba(48,22,10,0) 72%)}
 .ing{z-index:5;filter:drop-shadow(0 14px 20px rgba(55,24,10,.24))}
-.lbl{z-index:5;color:var(--ink);text-transform:uppercase;letter-spacing:.06em;line-height:1}
+.lbl{z-index:5;color:#2C1A11;text-shadow:0 1px 10px rgba(247,239,230,.75);text-transform:uppercase;letter-spacing:.06em;line-height:1}
 #drop{z-index:6}
 #funnel{z-index:7}
 .plinth{background-image:url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261124_030106_c6bd583e-b8e6-415e-97de-f03e46986ba5.png&w=2048&q=85");background-size:2048px 2048px;background-repeat:no-repeat}
@@ -55,17 +56,21 @@ body{font-family:'Forum',Georgia,serif;color:var(--ink);overflow-x:hidden}
 #bot_l,#bot_r,#cap_l,#cap_r{z-index:9}
 #bot_m,#cap_m{z-index:11}
 .mul{mix-blend-mode:multiply}
-nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:18px 28px;opacity:0;transition:opacity .6s ease;font-family:'Forum',Georgia,serif}
+nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);width:min(92vw,960px);z-index:40;display:flex;justify-content:space-between;align-items:center;padding:8px 10px 8px 24px;background:rgba(247,239,230,.74);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(59,38,24,.12);border-radius:9999px;box-shadow:0 8px 28px rgba(44,26,17,.08);opacity:0;transition:opacity .6s ease;font-family:'Forum',Georgia,serif}
 .loaded nav{opacity:1}
-nav a{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;font-size:16px;font-weight:400;font-family:inherit}
-nav .brand{font-size:22px;min-height:30px}
-nav .links{display:flex;gap:32px}
-nav .links a{letter-spacing:.08em;min-height:28px}
-@media (max-aspect-ratio:9/10){
- nav{flex-wrap:wrap;padding:12px 16px;row-gap:4px}
- nav .brand{flex:0 0 100%}
- nav .links{flex:0 0 100%;justify-content:space-between;gap:0}
- nav .links a{font-size:12px}
+nav a{color:#2C1A11;text-decoration:none;display:inline-flex;align-items:center;font-weight:400;font-family:inherit}
+nav .brand{font-size:18px;min-height:30px;white-space:nowrap}
+nav .links{display:flex;align-items:center;gap:28px}
+nav .links a{font-size:12.5px;font-weight:500;letter-spacing:.12em;min-height:28px;opacity:.85;transition:opacity .2s ease}
+nav .links a:hover{opacity:1}
+nav .nav-cta{background:#4a2316;color:#fff8f0;border-radius:9999px;padding:10px 22px;font-size:12px;font-weight:500;letter-spacing:.12em;white-space:nowrap;transition:background .2s ease,transform .2s ease}
+nav .nav-cta:hover{background:#63311f;transform:translateY(-1px)}
+@media (max-aspect-ratio:9/10),(max-width:720px){
+ nav{top:12px;width:min(94vw,960px);padding:6px 8px 6px 16px;flex-wrap:wrap;row-gap:4px;border-radius:24px}
+ nav .brand{font-size:15px}
+ nav .links{flex:0 0 100%;order:3;justify-content:space-between;gap:8px;padding:2px 6px 2px 0}
+ nav .links a{font-size:10.5px;letter-spacing:.08em}
+ nav .nav-cta{padding:7px 14px;font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){#stage,nav{transition:none}}
 </style>
@@ -74,6 +79,7 @@ nav .links a{letter-spacing:.08em;min-height:28px}
 <nav id="nav">
   <a class="brand" href="/">Llineom Oil</a>
   <div class="links"><a href="#">ОЛІЇ</a><a href="#">ВИРОБНИЦТВО</a><a href="#">КАТАЛОГ</a><a href="#">КОНТАКТИ</a></div>
+  <a href="#order" class="nav-cta">ЗАМОВИТИ</a>
 </nav>
 <div id="track"></div>
 <div id="scrollCue"><div id="scrollCueInner"><span>ГОРТАЙТЕ ВНИЗ</span><i></i></div></div>
@@ -86,6 +92,7 @@ nav .links a{letter-spacing:.08em;min-height:28px}
   <div id="bigword" class="tx">ОЛІЯ</div>
   <div id="mark" class="tx">Llineom Oil</div><div id="ctaBlock"><span id="ctaSub">КРАФТОВА ЛЛЯНА ОЛІЯ · СВІЖИЙ ВІДЖИМ</span><a href="#order">ЗАМОВИТИ ОЛІЮ</a></div>
   <canvas id="field"></canvas>
+  <div id="horizonBand"></div>
   <div id="scrim"></div>
   <canvas id="i_gold" class="ing"></canvas>
   <canvas id="i_dark" class="ing"></canvas>
@@ -145,7 +152,7 @@ const L={};
 function reg(id,kind,anchor,flip){const el=$(id);L[id]={el,kind,anchor:anchor||'c',flip:!!flip,nw:1,nh:1,S:null};return L[id];}
 ['bgField','bgProd'].forEach(id=>reg(id,'bg'));reg('scrim','bg').scrim=true;
 reg('headline','tx','tl');reg('bigword','tx');reg('mark','tx');reg('ctaBlock','tx');
-reg('field','cv');
+reg('field','cv');reg('horizonBand','tx','tl');
 ING.forEach((n,idx)=>{reg('i_'+n,'cv').stagger=idx*.06;reg('t_'+n,'tx');});
 reg('drop','cv');reg('funnel','cv');
 reg('p_l','cv');reg('p_m','cv');reg('p_r','cv',null,true);
@@ -288,7 +295,6 @@ function build(){
   $('mark').style.fontSize=fsMark*u+'px';
   $('ctaSub').style.fontSize=Math.max(pick(13,11),pick(16,12)*u)+'px';
   document.querySelector('#ctaBlock a').style.fontSize=Math.max(13,15*u)+'px';
-  document.querySelectorAll('nav .links a').forEach(a=>a.style.fontSize=Math.max(pick(13,12),pick(15,12)*u)+'px');
   document.querySelectorAll('.lbl').forEach(e=>e.style.fontSize=fsLbl+'px');
   for(const k in L){const l=L[k];
     if(l.kind==='tx'){l.nw=l.el.offsetWidth;l.nh=l.el.offsetHeight;}
@@ -307,6 +313,7 @@ function build(){
   const down=BELOW-ft+40;
   const dn=i=>i>=1?down:0;
   S.field=all(i=>[W/2,ft+fh/2+dn(i),fw,0,1]);
+  S.horizonBand=all(i=>[-ox/u,hill-(vh*.13)/u+dn(i),0,0,i===0?1:0]);
 
 
   // headline
@@ -512,6 +519,7 @@ addEventListener('keydown',e=>{
   }
   if(t!==null){e.preventDefault();programmatic=false;goTo(t);}
 });
+document.querySelector('.nav-cta').addEventListener('click',e=>{e.preventDefault();programmatic=false;goTo(LAST);});
 
 addEventListener('resize',()=>{
   const P=curP();
