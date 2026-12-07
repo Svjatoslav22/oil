@@ -1,0 +1,422 @@
+'use client';
+
+import { useCallback, useEffect, useRef } from 'react';
+import Lenis from 'lenis';
+import { SPRITES, SPRITE_METRICS, type SpriteKey } from '@/data/sprites.manifest';
+import { buildStates, computeFrameMetrics, createInitialLayers } from './keyframes';
+import { renderFrame } from './interpolator';
+import {
+  clamp,
+  INGREDIENTS,
+  LAST,
+  SIDES,
+  type FrameMetrics,
+  type LayerConfig,
+  type LayerId,
+  type StateTable,
+} from './types';
+
+function bez(x1: number, y1: number, x2: number, y2: number): (t: number) => number {
+  return (t: number) => {
+    if (t <= 0 || t >= 1) return clamp(t, 0, 1);
+    let lo = 0;
+    let hi = 1;
+    let s = t;
+    for (let n = 0; n < 30; n++) {
+      const cx = 3 * x1 * s * (1 - s) * (1 - s) + 3 * x2 * s * s * (1 - s) + s * s * s;
+      if (cx < t) lo = s;
+      else hi = s;
+      s = (lo + hi) / 2;
+    }
+    return 3 * y1 * s * (1 - s) * (1 - s) + 3 * y2 * s * s * (1 - s) + s * s * s;
+  };
+}
+
+const ease = bez(0, 0, 0.58, 1);
+
+const LAYER_TO_SPRITE: Partial<Record<LayerId, SpriteKey>> = {
+  field: 'field',
+  drop: 'drop',
+  funnel: 'funnel',
+  p_l: 'plinth_tall',
+  p_m: 'plinth_short',
+  p_r: 'plinth_tall',
+  bot_l: 'bottle',
+  bot_m: 'bottle',
+  bot_r: 'bottle',
+  cap_l: 'cap',
+  cap_m: 'cap',
+  cap_r: 'cap',
+};
+
+INGREDIENTS.forEach((n) => {
+  LAYER_TO_SPRITE[`i_${n}`] = `i_${n}`;
+});
+
+export interface ScrollStageController {
+  trackRef: React.RefObject<HTMLDivElement | null>;
+  stageRef: React.RefObject<HTMLDivElement | null>;
+  cueInnerRef: React.RefObject<HTMLDivElement | null>;
+  ctaSubRef: React.RefObject<HTMLSpanElement | null>;
+  ctaLinkRef: React.RefObject<HTMLAnchorElement | null>;
+  registerLayer: (id: LayerId) => (el: HTMLElement | null) => void;
+  goTo: (targetState: number) => void;
+  scrollToSection: (sectionId: string) => void;
+}
+
+export function useScrollStage(): ScrollStageController {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const cueInnerRef = useRef<HTMLDivElement | null>(null);
+  const ctaSubRef = useRef<HTMLSpanElement | null>(null);
+  const ctaLinkRef = useRef<HTMLAnchorElement | null>(null);
+
+  const elementsRef = useRef<Map<LayerId, HTMLElement>>(new Map());
+  const layersRef = useRef<Record<LayerId, LayerConfig>>(createInitialLayers());
+  const metricsRef = useRef<FrameMetrics | null>(null);
+  const statesRef = useRef<StateTable | null>(null);
+  const lenisRef = useRef<Lenis | null>(null);
+
+  const stepRef = useRef<number>(900);
+  const lastWRef = useRef<number>(0);
+  const lastPRef = useRef<number>(-1);
+  const programmaticRef = useRef<boolean>(false);
+  const progTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prevYRef = useRef<number>(0);
+  const dirRef = useRef<number>(1);
+  const reduceRef = useRef<boolean>(false);
+
+  const registerLayer = useCallback((id: LayerId) => {
+    return (el: HTMLElement | null) => {
+      if (el) {
+        elementsRef.current.set(id, el);
+      } else {
+        elementsRef.current.delete(id);
+      }
+    };
+  }, []);
+
+  const curP = useCallback(() => {
+    return window.scrollY / stepRef.current;
+  }, []);
+
+  const goTo = useCallback(
+    (target: number) => {
+      const t = clamp(Math.round(target), 0, LAST);
+      const P = curP();
+      const dist = Math.abs(t - P);
+      if (dist < 0.002) return;
+
+      const step = stepRef.current;
+      if (reduceRef.current) {
+        window.scrollTo({ top: t * step, behavior: 'instant' as ScrollBehavior });
+        return;
+      }
+
+      const dur = Math.max(0.25, dist * 1.0);
+      programmaticRef.current = true;
+      if (progTimerRef.current) clearTimeout(progTimerRef.current);
+      progTimerRef.current = setTimeout(() => {
+        programmaticRef.current = false;
+      }, dur * 1000 + 150);
+
+      const lenis = lenisRef.current;
+      if (lenis) {
+        lenis.scrollTo(t * step, {
+          duration: dur,
+          easing: ease,
+          force: true,
+          onComplete: () => {
+            programmaticRef.current = false;
+          },
+        });
+      } else {
+        const y0 = window.scrollY;
+        const y1 = t * step;
+        const t0 = performance.now();
+        const tick = (now: number) => {
+          const k = clamp((now - t0) / (dur * 1000), 0, 1);
+          window.scrollTo(0, y0 + (y1 - y0) * ease(k));
+          if (k < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    },
+    [curP],
+  );
+
+  const scrollToSection = useCallback((sectionId: string) => {
+    const targetEl = document.getElementById(sectionId);
+    if (!targetEl) return;
+
+    programmaticRef.current = true;
+    if (progTimerRef.current) clearTimeout(progTimerRef.current);
+    progTimerRef.current = setTimeout(() => {
+      programmaticRef.current = false;
+    }, 1200);
+
+    const lenis = lenisRef.current;
+    if (lenis && !reduceRef.current) {
+      lenis.scrollTo(targetEl, {
+        duration: 1.0,
+        easing: ease,
+        force: true,
+        onComplete: () => {
+          programmaticRef.current = false;
+        },
+      });
+    } else {
+      targetEl.scrollIntoView({ behavior: reduceRef.current ? 'auto' : 'smooth' });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    history.scrollRestoration = 'manual';
+    reduceRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    stepRef.current = Math.max(320, window.innerHeight);
+    lastWRef.current = window.innerWidth;
+
+    const setTrack = () => {
+      if (trackRef.current) {
+        trackRef.current.style.height = `${LAST * stepRef.current + window.innerHeight}px`;
+      }
+    };
+
+    const build = () => {
+      const m = computeFrameMetrics(window.innerWidth, window.innerHeight);
+      metricsRef.current = m;
+      const D = !m.port;
+      const pick = <T,>(d: T, p: T): T => (D ? d : p);
+      const u = m.u;
+
+      const fsHead = pick(210, 96);
+      const fsBig = pick(280, 96);
+      const fsMark = pick(96, 56);
+      const fsLbl = Math.max(11, pick(20, 13) * u);
+
+      const els = elementsRef.current;
+      const headlineEl = els.get('headline');
+      const bigwordEl = els.get('bigword');
+      const markEl = els.get('mark');
+      if (headlineEl) headlineEl.style.fontSize = `${fsHead * u}px`;
+      if (bigwordEl) bigwordEl.style.fontSize = `${fsBig * u}px`;
+      if (markEl) markEl.style.fontSize = `${fsMark * u}px`;
+      if (ctaSubRef.current) {
+        ctaSubRef.current.style.fontSize = `${Math.max(pick(13, 11), pick(16, 12) * u)}px`;
+      }
+      if (ctaLinkRef.current) {
+        ctaLinkRef.current.style.fontSize = `${Math.max(13, 15 * u)}px`;
+      }
+      INGREDIENTS.forEach((n) => {
+        const lblEl = els.get(`t_${n}`);
+        if (lblEl) lblEl.style.fontSize = `${fsLbl}px`;
+      });
+
+      const layers = layersRef.current;
+      for (const key of Object.keys(layers) as LayerId[]) {
+        const l = layers[key];
+        const el = els.get(key);
+        const spriteKey = LAYER_TO_SPRITE[key];
+        if (spriteKey) {
+          l.nw = SPRITES[spriteKey].nw;
+          l.nh = SPRITES[spriteKey].nh;
+        } else if (l.kind === 'tx' && el) {
+          l.nw = el.offsetWidth;
+          l.nh = el.offsetHeight;
+        } else if (l.kind === 'cv' && el && !l.shadow) {
+          l.nw = el.offsetWidth;
+          l.nh = el.offsetHeight;
+        }
+      }
+
+      const navEl = document.getElementById('nav');
+      const navBottomPx = navEl ? navEl.getBoundingClientRect().bottom : 72;
+
+      const states = buildStates(m, layers, SPRITE_METRICS, navBottomPx);
+      statesRef.current = states;
+
+      SIDES.forEach((s) => {
+        const shId = `sh_${s}` as const;
+        const shEl = els.get(shId);
+        if (shEl) {
+          shEl.style.width = `${layers[shId].nw}px`;
+          shEl.style.height = `${layers[shId].nh}px`;
+        }
+      });
+
+      lastPRef.current = -1;
+    };
+
+    const settle = () => {
+      if (programmaticRef.current) return;
+      const P = curP();
+      if (P >= LAST) return;
+      const base = Math.floor(P);
+      const frac = P - base;
+      const target = dirRef.current >= 0 ? (frac > 0.12 ? base + 1 : base) : frac < 0.88 ? base : base + 1;
+      goTo(target);
+    };
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y !== prevYRef.current) {
+        dirRef.current = y > prevYRef.current ? 1 : -1;
+        prevYRef.current = y;
+      }
+      if (programmaticRef.current) return;
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = setTimeout(settle, 140);
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const targetTag = (e.target as HTMLElement | null)?.tagName;
+      if (targetTag && ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(targetTag)) return;
+
+      const P = curP();
+      if (P > LAST + 0.05) return;
+
+      let t: number | null = null;
+      const down = () => Math.min(LAST, Math.floor(P + 0.01) + 1);
+      const up = () => Math.max(0, Math.ceil(P - 0.01) - 1);
+
+      switch (e.key) {
+        case 'ArrowDown':
+        case 'PageDown':
+          t = down();
+          break;
+        case ' ':
+          t = e.shiftKey ? up() : down();
+          break;
+        case 'ArrowUp':
+        case 'PageUp':
+          t = up();
+          break;
+        case 'Home':
+          t = 0;
+          break;
+        case 'End':
+          t = LAST;
+          break;
+      }
+
+      if (t !== null) {
+        e.preventDefault();
+        programmaticRef.current = false;
+        goTo(t);
+      }
+    };
+
+    const onResize = () => {
+      const P = curP();
+      if (window.innerWidth !== lastWRef.current) {
+        lastWRef.current = window.innerWidth;
+        stepRef.current = Math.max(320, window.innerHeight);
+      }
+      setTrack();
+      if (P <= LAST) {
+        window.scrollTo(0, P * stepRef.current);
+      }
+      build();
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
+
+    setTrack();
+    window.scrollTo(0, 0);
+
+    const reveal = () => {
+      document.documentElement.classList.add('loaded');
+    };
+
+    const failTimer = setTimeout(reveal, 2500);
+    let rafId = 0;
+    let cancelled = false;
+
+    const init = async () => {
+      try {
+        if (document.fonts) {
+          await document.fonts.load('20px Forum').catch(() => {});
+        }
+      } catch {
+        // Ignore font load errors
+      }
+      if (cancelled) return;
+
+      build();
+      stageRef.current?.classList.add('rdy');
+
+      if (!reduceRef.current) {
+        lenisRef.current = new Lenis({
+          lerp: 0.1,
+          smoothWheel: true,
+          syncTouch: false,
+        });
+      }
+
+      if (statesRef.current && metricsRef.current) {
+        const initP = reduceRef.current ? Math.round(curP()) : curP();
+        renderFrame(
+          initP,
+          layersRef.current,
+          statesRef.current,
+          elementsRef.current,
+          metricsRef.current,
+          cueInnerRef.current,
+        );
+      }
+
+      clearTimeout(failTimer);
+      reveal();
+
+      const raf = (t: number) => {
+        if (cancelled) return;
+        lenisRef.current?.raf(t);
+        const P = reduceRef.current ? Math.round(curP()) : curP();
+        if (P !== lastPRef.current && statesRef.current && metricsRef.current) {
+          lastPRef.current = P;
+          renderFrame(
+            P,
+            layersRef.current,
+            statesRef.current,
+            elementsRef.current,
+            metricsRef.current,
+            cueInnerRef.current,
+          );
+        }
+        rafId = requestAnimationFrame(raf);
+      };
+      rafId = requestAnimationFrame(raf);
+    };
+
+    void init();
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      clearTimeout(failTimer);
+      if (progTimerRef.current) clearTimeout(progTimerRef.current);
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+      lenisRef.current?.destroy();
+      lenisRef.current = null;
+    };
+  }, [curP, goTo]);
+
+  return {
+    trackRef,
+    stageRef,
+    cueInnerRef,
+    ctaSubRef,
+    ctaLinkRef,
+    registerLayer,
+    goTo,
+    scrollToSection,
+  };
+}
