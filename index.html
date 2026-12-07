@@ -63,24 +63,41 @@ nav .brand{font-size:18px;min-height:30px;white-space:nowrap}
 nav .links{display:flex;align-items:center;gap:28px}
 nav .links a{font-size:12.5px;font-weight:500;letter-spacing:.12em;min-height:28px;opacity:.85;transition:opacity .2s ease}
 nav .links a:hover{opacity:1}
+nav .nav-actions{display:flex;align-items:center;gap:8px}
 nav .nav-cta{background:#4a2316;color:#fff8f0;border-radius:9999px;padding:10px 22px;font-size:12px;font-weight:500;letter-spacing:.12em;white-space:nowrap;transition:background .2s ease,transform .2s ease}
 nav .nav-cta:hover{background:#63311f;transform:translateY(-1px)}
-@media (max-aspect-ratio:9/10),(max-width:720px){
- nav{top:12px;width:min(94vw,960px);padding:6px 8px 6px 16px;flex-wrap:wrap;row-gap:4px;border-radius:24px}
- nav .brand{font-size:15px}
- nav .links{flex:0 0 100%;order:3;justify-content:space-between;gap:8px;padding:2px 6px 2px 0}
- nav .links a{font-size:10.5px;letter-spacing:.08em}
- nav .nav-cta{padding:7px 14px;font-size:11px}
+#menuToggle{display:none}
+#mobileMenu{display:none;position:fixed;top:64px;left:12px;right:12px;z-index:39;background:rgba(247,239,230,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(59,38,24,.12);border-radius:24px;box-shadow:0 16px 36px rgba(44,26,17,.14);padding:10px;flex-direction:column;font-family:'Forum',Georgia,serif;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+#mobileMenu.open{opacity:1;transform:translateY(0);pointer-events:auto}
+#mobileMenu a{display:block;padding:13px 16px;font-size:13px;font-weight:500;letter-spacing:.14em;color:#2C1A11;text-decoration:none;border-radius:14px;transition:background .2s ease}
+#mobileMenu a:hover,#mobileMenu a:active{background:rgba(59,38,24,.06)}
+#mobileMenu .m-div{display:block;height:1px;background:rgba(59,38,24,.08);margin:2px 12px}
+@media (max-width:768px){
+ nav{flex-wrap:nowrap;top:12px;width:calc(100vw - 24px);padding:6px 8px 6px 18px;border-radius:9999px}
+ nav .brand{font-size:16px}
+ nav .links{display:none}
+ nav .nav-cta{padding:8px 16px;font-size:11px}
+ #menuToggle{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:36px;height:36px;border-radius:9999px;border:1px solid rgba(59,38,24,.14);background:rgba(255,255,255,.35);cursor:pointer;padding:0}
+ #menuToggle span{display:block;width:14px;height:1.5px;background:#2C1A11;border-radius:2px;transition:transform .25s ease,opacity .2s ease}
+ #menuToggle.open span:first-child{transform:translateY(3.25px) rotate(45deg)}
+ #menuToggle.open span:last-child{transform:translateY(-3.25px) rotate(-45deg)}
+ #mobileMenu{display:flex}
 }
-@media (prefers-reduced-motion:reduce){#stage,nav{transition:none}}
+@media (prefers-reduced-motion:reduce){#stage,nav,#mobileMenu,#menuToggle span{transition:none}}
 </style>
 </head>
 <body>
 <nav id="nav">
   <a class="brand" href="/">Llineom Oil</a>
   <div class="links"><a href="#">ОЛІЇ</a><a href="#">ВИРОБНИЦТВО</a><a href="#">КАТАЛОГ</a><a href="#">КОНТАКТИ</a></div>
-  <a href="#order" class="nav-cta">ЗАМОВИТИ</a>
+  <div class="nav-actions">
+    <a href="#order" class="nav-cta">ЗАМОВИТИ</a>
+    <button id="menuToggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span></button>
+  </div>
 </nav>
+<div id="mobileMenu" aria-hidden="true">
+  <a href="#">ОЛІЇ</a><span class="m-div"></span><a href="#">ВИРОБНИЦТВО</a><span class="m-div"></span><a href="#">КАТАЛОГ</a><span class="m-div"></span><a href="#">КОНТАКТИ</a>
+</div>
 <div id="track"></div>
 <div id="scrollCue"><div id="scrollCueInner"><span>ГОРТАЙТЕ ВНИЗ</span><i></i></div></div>
 
@@ -519,7 +536,13 @@ addEventListener('keydown',e=>{
   }
   if(t!==null){e.preventDefault();programmatic=false;goTo(t);}
 });
-document.querySelector('.nav-cta').addEventListener('click',e=>{e.preventDefault();programmatic=false;goTo(LAST);});
+document.querySelector('.nav-cta').addEventListener('click',e=>{e.preventDefault();programmatic=false;closeMenu();goTo(LAST);});
+const menuBtn=$('menuToggle'),mobMenu=$('mobileMenu'),navEl=$('nav');
+function closeMenu(){if(!mobMenu.classList.contains('open'))return;mobMenu.classList.remove('open');menuBtn.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');mobMenu.setAttribute('aria-hidden','true');}
+menuBtn.addEventListener('click',e=>{e.stopPropagation();const open=!mobMenu.classList.contains('open');mobMenu.classList.toggle('open',open);menuBtn.classList.toggle('open',open);menuBtn.setAttribute('aria-expanded',String(open));mobMenu.setAttribute('aria-hidden',String(!open));});
+mobMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+document.addEventListener('click',e=>{if(!navEl.contains(e.target)&&!mobMenu.contains(e.target))closeMenu();});
+addEventListener('scroll',closeMenu,{passive:true});
 
 addEventListener('resize',()=>{
   const P=curP();
