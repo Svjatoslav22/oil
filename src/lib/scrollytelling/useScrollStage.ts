@@ -178,6 +178,9 @@ export function useScrollStage(): ScrollStageController {
     reduceRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     stepRef.current = Math.max(320, window.innerHeight);
     lastWRef.current = window.innerWidth;
+    let lastH = window.innerHeight;
+    let isTouching = false;
+    let isTouchDevice = false;
 
     const setTrack = () => {
       if (trackRef.current) {
@@ -251,7 +254,7 @@ export function useScrollStage(): ScrollStageController {
     };
 
     const settle = () => {
-      if (programmaticRef.current) return;
+      if (programmaticRef.current || isTouching) return;
       const P = curP();
       if (P >= LAST) return;
       const base = Math.floor(P);
@@ -266,9 +269,22 @@ export function useScrollStage(): ScrollStageController {
         dirRef.current = y > prevYRef.current ? 1 : -1;
         prevYRef.current = y;
       }
+      if (programmaticRef.current || isTouching) return;
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = setTimeout(settle, isTouchDevice ? 220 : 140);
+    };
+
+    const onTouchStart = () => {
+      isTouchDevice = true;
+      isTouching = true;
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    };
+
+    const onTouchEnd = () => {
+      isTouching = false;
       if (programmaticRef.current) return;
       if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-      idleTimerRef.current = setTimeout(settle, 140);
+      idleTimerRef.current = setTimeout(settle, 220);
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -310,11 +326,14 @@ export function useScrollStage(): ScrollStageController {
     };
 
     const onResize = () => {
-      const P = curP();
-      if (window.innerWidth !== lastWRef.current) {
-        lastWRef.current = window.innerWidth;
-        stepRef.current = Math.max(320, window.innerHeight);
+      // Ignore mobile browser URL bar show/hide height fluctuations to prevent scroll jitter
+      if (window.innerWidth === lastWRef.current && Math.abs(window.innerHeight - lastH) < 180) {
+        return;
       }
+      const P = curP();
+      lastWRef.current = window.innerWidth;
+      lastH = window.innerHeight;
+      stepRef.current = Math.max(320, window.innerHeight);
       setTrack();
       if (P <= LAST) {
         window.scrollTo(0, P * stepRef.current);
@@ -323,6 +342,9 @@ export function useScrollStage(): ScrollStageController {
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize);
 
@@ -373,14 +395,33 @@ export function useScrollStage(): ScrollStageController {
       clearTimeout(failTimer);
       reveal();
 
+      let smoothP = curP();
+      let prevT = performance.now();
+
       const raf = (t: number) => {
         if (cancelled) return;
         lenisRef.current?.raf(t);
-        const P = reduceRef.current ? Math.round(curP()) : curP();
-        if (P !== lastPRef.current && statesRef.current && metricsRef.current) {
-          lastPRef.current = P;
+        const dt = Math.min(0.05, Math.max(0.001, (t - prevT) / 1000));
+        prevT = t;
+
+        const targetP = curP();
+        let renderP: number;
+        if (reduceRef.current) {
+          renderP = Math.round(targetP);
+          smoothP = renderP;
+        } else {
+          const alpha = 1 - Math.exp(-dt * 18);
+          smoothP += (targetP - smoothP) * alpha;
+          if (Math.abs(targetP - smoothP) < 0.0004) {
+            smoothP = targetP;
+          }
+          renderP = smoothP;
+        }
+
+        if (Math.abs(renderP - lastPRef.current) > 0.0001 && statesRef.current && metricsRef.current) {
+          lastPRef.current = renderP;
           renderFrame(
-            P,
+            renderP,
             layersRef.current,
             statesRef.current,
             elementsRef.current,
@@ -402,6 +443,9 @@ export function useScrollStage(): ScrollStageController {
       if (progTimerRef.current) clearTimeout(progTimerRef.current);
       if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', onResize);
       lenisRef.current?.destroy();
