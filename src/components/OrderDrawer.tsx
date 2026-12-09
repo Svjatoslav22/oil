@@ -17,7 +17,6 @@ interface FormErrors {
   name?: string;
   phone?: string;
   city?: string;
-  branch?: string;
 }
 
 export function OrderDrawer({
@@ -32,7 +31,6 @@ export function OrderDrawer({
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [city, setCity] = useState('');
-  const [branch, setBranch] = useState('');
   const [comment, setComment] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
   const [submittedOrder, setSubmittedOrder] = useState<{
@@ -40,7 +38,6 @@ export function OrderDrawer({
     total: number;
     customerName: string;
     city: string;
-    branch: string;
   } | null>(null);
 
   useEffect(() => {
@@ -66,9 +63,6 @@ export function OrderDrawer({
     if (city.trim().length < 2) {
       nextErrors.city = 'Вкажіть місто доставки';
     }
-    if (branch.trim().length < 1) {
-      nextErrors.branch = 'Вкажіть відділення або поштомат Нової Пошти';
-    }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -84,7 +78,6 @@ export function OrderDrawer({
       total,
       customerName: name.trim(),
       city: city.trim(),
-      branch: branch.trim(),
     });
     onClearCart();
   };
@@ -137,7 +130,7 @@ export function OrderDrawer({
               <h3 className="mt-3 text-3xl">Дякуємо, {submittedOrder.customerName}!</h3>
               <p className="mt-3 text-base leading-relaxed text-[#421e12]/80">
                 Ми вже готуємо свіжий віджим на суму <strong>{submittedOrder.total} ₴</strong>.
-                Доставка Новою Поштою: {submittedOrder.city}, {submittedOrder.branch}.
+                Місто: {submittedOrder.city}. Ми зв’яжемося з вами для підтвердження.
               </p>
               <button
                 type="button"
@@ -251,36 +244,18 @@ export function OrderDrawer({
                   {errors.phone && <p className="mt-1 text-xs text-[#b5371c]">{errors.phone}</p>}
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1.5 block text-xs tracking-[0.14em] uppercase text-[#421e12]/75">
-                      МІСТО *
-                    </label>
-                    <input
-                      type="text"
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      placeholder="Київ"
-                      className="w-full rounded-2xl border border-[#421e12]/20 bg-[#fff8f0] px-4 py-3 text-base text-[#421e12] outline-none focus:border-[#421e12]"
-                    />
-                    {errors.city && <p className="mt-1 text-xs text-[#b5371c]">{errors.city}</p>}
-                  </div>
-
-                  <div>
-                    <label className="mb-1.5 block text-xs tracking-[0.14em] uppercase text-[#421e12]/75">
-                      НОВА ПОШТА *
-                    </label>
-                    <input
-                      type="text"
-                      value={branch}
-                      onChange={(e) => setBranch(e.target.value)}
-                      placeholder="Відділення №12"
-                      className="w-full rounded-2xl border border-[#421e12]/20 bg-[#fff8f0] px-4 py-3 text-base text-[#421e12] outline-none focus:border-[#421e12]"
-                    />
-                    {errors.branch && (
-                      <p className="mt-1 text-xs text-[#b5371c]">{errors.branch}</p>
-                    )}
-                  </div>
+                <div>
+                  <label className="mb-1.5 block text-xs tracking-[0.14em] uppercase text-[#421e12]/75">
+                    МІСТО *
+                  </label>
+                  <input
+                    type="text"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder="Київ"
+                    className="w-full rounded-2xl border border-[#421e12]/20 bg-[#fff8f0] px-4 py-3 text-base text-[#421e12] outline-none focus:border-[#421e12]"
+                  />
+                  {errors.city && <p className="mt-1 text-xs text-[#b5371c]">{errors.city}</p>}
                 </div>
 
                 <div>
