@@ -41,7 +41,7 @@ export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps)
         </div>
         <div id="ctaBlock" ref={registerLayer('ctaBlock')}>
           <span id="ctaSub" ref={ctaSubRef}>
-            КРАФТОВА ЛЛЯНА ОЛІЯ · СВІЖИЙ ВІДЖИМ
+            КРАФТОВА ЛЛЯНА ОЛІЯ · ГАРЯЧИЙ ВІДЖИМ
           </span>
           <a
             href="#order"
