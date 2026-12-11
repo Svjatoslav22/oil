@@ -186,11 +186,15 @@ function PressVideo() {
   );
 }
 
-function ProductCard({
+function CatalogProductCard({
   product,
+  featured = false,
+  variantHeading,
   onAddToCart,
 }: {
   product: CatalogProduct;
+  featured?: boolean;
+  variantHeading: string;
   onAddToCart: (product: CatalogProduct, variant: ProductVariant, quantity: number) => void;
 }) {
   const [selectedVariantId, setSelectedVariantId] = useState(product.variants[0].id);
@@ -198,84 +202,141 @@ function ProductCard({
 
   const activeVariant =
     product.variants.find((v) => v.id === selectedVariantId) ?? product.variants[0];
+  const activeBadge = activeVariant.badge ?? (featured ? undefined : product.badge);
+  const subtitleText = activeVariant.note
+    ? `${activeVariant.label} · ${activeVariant.note}`
+    : `${activeVariant.label} · ${product.subtitle}`;
 
   return (
-    <article className="group flex flex-col justify-between rounded-[28px] border border-[#421e12]/12 bg-[#fbf3ec]/85 p-7 shadow-[0_12px_36px_rgba(66,30,18,0.06)] backdrop-blur-sm transition-transform duration-300 hover:-translate-y-1">
-      <div>
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <span className="text-[11px] tracking-[0.18em] uppercase text-[#c8653f]">
-            {product.subtitle}
+    <article
+      className={`group grid grid-cols-1 gap-6 rounded-[32px] border border-[#421e12]/12 bg-[#fbf3ec]/90 p-5 shadow-[0_14px_40px_rgba(66,30,18,0.07)] backdrop-blur-sm sm:p-7 md:gap-8 lg:gap-10 ${
+        featured
+          ? 'md:grid-cols-[minmax(0,0.82fr)_minmax(0,1fr)]'
+          : 'md:grid-cols-[minmax(0,0.92fr)_minmax(0,1fr)]'
+      }`}
+    >
+      <div
+        className={`relative overflow-hidden rounded-[22px] bg-[#e4b18c]/30 ${
+          featured ? 'aspect-[4/5] max-h-[540px] w-full md:h-full md:max-h-none' : 'aspect-[4/3] w-full md:h-full'
+        }`}
+      >
+        <img
+          src={product.image}
+          alt={product.imageAlt}
+          width={product.imageWidth}
+          height={product.imageHeight}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover object-center transition-transform duration-500 motion-reduce:transition-none group-hover:scale-[1.02]"
+        />
+        {activeBadge && (
+          <span className="absolute top-4 left-4 rounded-full bg-[#4a2316]/92 px-3.5 py-1.5 text-[10px] tracking-[0.14em] uppercase text-[#fff8f0] backdrop-blur-xs">
+            {activeBadge}
           </span>
-          {product.badge && (
-            <span className="rounded-full bg-[#4a2316] px-3 py-1 text-[10px] tracking-[0.14em] uppercase text-[#fff8f0]">
-              {product.badge}
-            </span>
-          )}
-        </div>
-
-        <h3 className="text-3xl leading-tight text-[#421e12]">{product.name}</h3>
-        <p className="mt-3 text-base leading-relaxed text-[#421e12]/80">{product.description}</p>
-
-        {product.variants.length > 1 && (
-          <div className="mt-5 flex flex-wrap gap-2">
-            {product.variants.map((variant) => {
-              const active = variant.id === activeVariant.id;
-              return (
-                <button
-                  key={variant.id}
-                  type="button"
-                  onClick={() => setSelectedVariantId(variant.id)}
-                  className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs tracking-[0.12em] uppercase transition-colors ${
-                    active
-                      ? 'border-[#4a2316] bg-[#4a2316] text-[#fff8f0]'
-                      : 'border-[#421e12]/20 bg-transparent text-[#421e12] hover:border-[#421e12]/50'
-                  }`}
-                >
-                  {variant.label}
-                </button>
-              );
-            })}
-          </div>
         )}
       </div>
 
-      <div className="mt-7 border-t border-[#421e12]/10 pt-5">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <span className="block text-[11px] tracking-[0.16em] uppercase text-[#421e12]/55">
-              ВАРТІСТЬ
-            </span>
-            <span className="text-2xl text-[#421e12]">{activeVariant.price * qty} ₴</span>
-          </div>
+      <div className="flex flex-col justify-between py-1">
+        <div>
+          <p className="text-[11px] tracking-[0.18em] uppercase text-[#c8653f]">{subtitleText}</p>
 
-          <div className="flex items-center rounded-full border border-[#421e12]/20 bg-[#f7efe6] px-2 py-1">
-            <button
-              type="button"
-              aria-label="Зменшити кількість"
-              onClick={() => setQty((q) => Math.max(1, q - 1))}
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-base text-[#421e12] transition-colors hover:bg-[#421e12]/10"
-            >
-              −
-            </button>
-            <span className="min-w-7 text-center text-sm text-[#421e12]">{qty}</span>
-            <button
-              type="button"
-              aria-label="Збільшити кількість"
-              onClick={() => setQty((q) => Math.min(20, q + 1))}
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-base text-[#421e12] transition-colors hover:bg-[#421e12]/10"
-            >
-              +
-            </button>
-          </div>
+          <h3
+            className={`mt-2.5 leading-[1.05] text-[#421e12] ${
+              featured ? 'text-4xl md:text-5xl' : 'text-3xl md:text-4xl'
+            }`}
+          >
+            {product.name}
+          </h3>
+
+          <p className="mt-3.5 text-base leading-relaxed text-[#421e12]/80 md:text-lg">
+            {product.description}
+          </p>
+
+          {product.variants.length > 1 && (
+            <div className="mt-6">
+              <p className="mb-2.5 text-[11px] tracking-[0.16em] uppercase text-[#421e12]/55">
+                {variantHeading}
+              </p>
+              <div
+                role="radiogroup"
+                aria-label={variantHeading}
+                className={`grid gap-2.5 ${
+                  product.variants.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:max-w-sm'
+                }`}
+              >
+                {product.variants.map((variant) => {
+                  const active = variant.id === activeVariant.id;
+                  return (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setSelectedVariantId(variant.id)}
+                      className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border px-3 py-3 text-center transition-colors ${
+                        active
+                          ? 'border-[#4a2316] bg-[#4a2316] text-[#fff8f0] shadow-[0_6px_18px_rgba(66,30,18,0.16)]'
+                          : 'border-[#421e12]/18 bg-[#f7efe6]/70 text-[#421e12] hover:border-[#421e12]/45'
+                      }`}
+                    >
+                      <span className="text-sm tracking-[0.06em] uppercase sm:text-base">
+                        {variant.label}
+                      </span>
+                      <span
+                        className={`mt-0.5 text-xs tabular-nums ${
+                          active ? 'text-[#fff8f0]/80' : 'text-[#421e12]/60'
+                        }`}
+                      >
+                        {variant.price} ₴
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => onAddToCart(product, activeVariant, qty)}
-          className="mt-4 w-full cursor-pointer rounded-full bg-[#4a2316] px-6 py-3.5 text-xs tracking-[0.16em] uppercase text-[#fff8f0] shadow-[0_8px_22px_rgba(66,30,18,0.18)] transition-all hover:bg-[#2d130a]"
-        >
-          ДОДАТИ ДО ЗАМОВЛЕННЯ
-        </button>
+        <div className="mt-7 border-t border-[#421e12]/12 pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span className="block text-[11px] tracking-[0.16em] uppercase text-[#421e12]/55">
+                ВАРТІСТЬ
+              </span>
+              <span className="text-3xl tabular-nums text-[#421e12]">
+                {activeVariant.price * qty} ₴
+              </span>
+            </div>
+
+            <div className="flex items-center rounded-full border border-[#421e12]/20 bg-[#f7efe6] px-2 py-1">
+              <button
+                type="button"
+                aria-label="Зменшити кількість"
+                onClick={() => setQty((q) => Math.max(1, q - 1))}
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-base text-[#421e12] transition-colors hover:bg-[#421e12]/10"
+              >
+                −
+              </button>
+              <span className="min-w-8 text-center text-sm tabular-nums text-[#421e12]">{qty}</span>
+              <button
+                type="button"
+                aria-label="Збільшити кількість"
+                onClick={() => setQty((q) => Math.min(20, q + 1))}
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-base text-[#421e12] transition-colors hover:bg-[#421e12]/10"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onAddToCart(product, activeVariant, qty)}
+            className="mt-4 w-full cursor-pointer rounded-full bg-[#4a2316] px-6 py-3.5 text-xs tracking-[0.16em] uppercase text-[#fff8f0] shadow-[0_8px_22px_rgba(66,30,18,0.18)] transition-all hover:bg-[#2d130a]"
+          >
+            ДОДАТИ ДО ЗАМОВЛЕННЯ
+          </button>
+        </div>
       </div>
     </article>
   );
@@ -394,10 +455,19 @@ export function EditorialSections({ onAddToCart, onOpenOrder }: EditorialSection
           </button>
         </div>
 
-        <div className="mt-14 grid gap-6 md:grid-cols-2">
-          {CATALOG_PRODUCTS.map((product) => (
-            <ProductCard key={product.id} product={product} onAddToCart={onAddToCart} />
-          ))}
+        <div className="mt-14 space-y-8">
+          {CATALOG_PRODUCTS.map((product) => {
+            const isOil = product.id === 'flax-oil';
+            return (
+              <CatalogProductCard
+                key={product.id}
+                product={product}
+                featured={isOil}
+                variantHeading={isOil ? 'Оберіть об’єм' : 'Оберіть вагу'}
+                onAddToCart={onAddToCart}
+              />
+            );
+          })}
         </div>
       </section>
 

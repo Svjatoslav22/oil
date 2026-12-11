@@ -2,6 +2,8 @@ export interface ProductVariant {
   id: string;
   label: string;
   price: number;
+  note?: string;
+  badge?: string;
 }
 
 export interface CatalogProduct {
@@ -10,6 +12,10 @@ export interface CatalogProduct {
   subtitle: string;
   description: string;
   badge?: string;
+  image: string;
+  imageAlt: string;
+  imageWidth: number;
+  imageHeight: number;
   variants: ProductVariant[];
 }
 
@@ -24,46 +30,35 @@ export interface CartItem {
 
 export const CATALOG_PRODUCTS: CatalogProduct[] = [
   {
-    id: 'flax-oil-250',
+    id: 'flax-oil',
     name: 'Лляна олія',
-    subtitle: '250 мл · Крафтовий гарячий віджим',
+    subtitle: 'Крафтовий гарячий віджим',
     description:
-      'Ароматна нерафінована олія гарячого віджиму з добірного насіння золотого та темного льону. Насичений горіховий смак і теплий бурштиновий відтінок.',
+      'Ароматна нерафінована олія гарячого віджиму з добірного насіння золотого та темного льону. Насичений горіховий смак і теплий бурштиновий відтінок — тиснемо свіжими партіями під замовлення.',
     badge: 'Хіт продажів',
+    image: '/media/clips/bottle.webp',
+    imageAlt: 'Розлив свіжої крафтової лляної олії у пляшку',
+    imageWidth: 720,
+    imageHeight: 1280,
     variants: [
-      { id: '250ml', label: '250 мл', price: 150 },
-      { id: '2x250ml', label: '2 × 250 мл', price: 300 },
+      { id: '250ml', label: '250 мл', price: 150, note: 'На пробу', badge: 'Хіт продажів' },
+      { id: '500ml', label: '500 мл', price: 280, note: 'Сімейний формат' },
+      { id: '1l', label: '1 л', price: 500, note: 'Вигідний об’єм', badge: 'Вигідна ціна' },
     ],
-  },
-  {
-    id: 'flax-oil-500',
-    name: 'Лляна олія',
-    subtitle: '500 мл · Сімейний формат',
-    description:
-      'Повноцінний запас свіжої олії гарячого віджиму у темному склі. Ідеально підходить для салатів, каш, соусів і щоденного столу.',
-    variants: [
-      { id: '500ml', label: '500 мл', price: 280 },
-      { id: '2x500ml', label: '2 × 500 мл', price: 560 },
-    ],
-  },
-  {
-    id: 'flax-oil-1000',
-    name: 'Лляна олія',
-    subtitle: '1 л · Вигідний об’єм',
-    description:
-      'Максимальний об’єм свіжовідтиснутої крафтової олії для всієї родини. Гарячий віджим свіжими партіями під замовлення.',
-    badge: 'Вигідна ціна',
-    variants: [{ id: '1l', label: '1 л', price: 500 }],
   },
   {
     id: 'flax-cake',
     name: 'Свіжа лляна макуха',
-    subtitle: '500 г · Клітковина та рослинний білок',
+    subtitle: 'Клітковина та рослинний білок',
     description:
-      'Натуральна свіжа лляна макуха, що залишається після гарячого пресування насіння. Ароматна й поживна — ідеально для смузі, випічки, каш та раціону.',
+      'Натуральна свіжа лляна макуха, що залишається після гарячого пресування насіння. Ароматна й поживна — ідеально для смузі, випічки, каш та щоденного раціону.',
+    image: '/media/clips/makuha.jpg',
+    imageAlt: 'Свіжа пресована лляна макуха після віджиму олії',
+    imageWidth: 1280,
+    imageHeight: 960,
     variants: [
       { id: '500g', label: '500 г', price: 180 },
-      { id: '1kg', label: '1 кг', price: 330 },
+      { id: '1kg', label: '1 кг', price: 330, badge: 'Вигідна ціна' },
     ],
   },
 ];
