@@ -83,7 +83,7 @@ body {
 
 #track {
   width: 1px;
-  height: 8000px;
+  height: 4000px;
 }
 
 #stage {
@@ -518,4 +518,43 @@ main,
 footer {
   user-select: text;
   -webkit-user-select: text;
+}
+
+/* Smooth block reveal animations (native scroll-driven + IntersectionObserver fallback) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes revealUp {
+      from {
+        opacity: 0;
+        translate: 0 28px;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    .reveal-block {
+      animation: revealUp linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+
+    .reveal-block--footer {
+      animation-range: entry 0% entry 16%;
+    }
+  }
+
+  .reveal-fallback {
+    opacity: 0;
+    translate: 0 24px;
+    transition:
+      opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      translate 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reveal-fallback.is-visible {
+    opacity: 1;
+    translate: 0 0;
+  }
 }

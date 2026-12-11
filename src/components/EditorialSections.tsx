@@ -6,6 +6,7 @@ import { CATALOG_PRODUCTS, type CatalogProduct, type ProductVariant } from '@/da
 interface EditorialSectionsProps {
   onAddToCart: (product: CatalogProduct, variant: ProductVariant, quantity: number) => void;
   onOpenOrder: () => void;
+  onNavigateSection: (sectionId: string) => void;
 }
 
 const OIL_PILLARS = [
@@ -209,7 +210,7 @@ function CatalogProductCard({
 
   return (
     <article
-      className={`group grid grid-cols-1 gap-6 rounded-[32px] border border-[#421e12]/12 bg-[#fbf3ec]/90 p-5 shadow-[0_14px_40px_rgba(66,30,18,0.07)] backdrop-blur-sm sm:p-7 md:gap-8 lg:gap-10 ${
+      className={`reveal-block group grid grid-cols-1 gap-6 rounded-[32px] border border-[#421e12]/12 bg-[#fbf3ec]/90 p-5 shadow-[0_14px_40px_rgba(66,30,18,0.07)] backdrop-blur-sm sm:p-7 md:gap-8 lg:gap-10 ${
         featured
           ? 'md:grid-cols-[minmax(0,0.82fr)_minmax(0,1fr)]'
           : 'md:grid-cols-[minmax(0,0.92fr)_minmax(0,1fr)]'
@@ -342,16 +343,62 @@ function CatalogProductCard({
   );
 }
 
-export function EditorialSections({ onAddToCart, onOpenOrder }: EditorialSectionsProps) {
+export function EditorialSections({
+  onAddToCart,
+  onOpenOrder,
+  onNavigateSection,
+}: EditorialSectionsProps) {
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const root = mainRef.current;
+    if (!root) return;
+    if (
+      typeof CSS !== 'undefined' &&
+      CSS.supports('(animation-timeline: view()) and (animation-range: entry)')
+    ) {
+      return;
+    }
+    if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      return;
+    }
+
+    const nodes = Array.from(root.querySelectorAll<HTMLElement>('.reveal-block'));
+    if (nodes.length === 0) return;
+
+    nodes.forEach((node) => node.classList.add('reveal-fallback'));
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 },
+    );
+
+    nodes.forEach((node) => io.observe(node));
+    return () => {
+      io.disconnect();
+      nodes.forEach((node) => node.classList.remove('reveal-fallback', 'is-visible'));
+    };
+  }, []);
+
   return (
-    <main className="relative z-20 border-t border-[#421e12]/10 bg-[linear-gradient(180deg,#f3d7c1_0%,#fbf3ec_14%,#fbf3ec_86%,#f3d7c1_100%)] text-[#421e12]">
+    <main
+      ref={mainRef}
+      className="relative z-20 border-t border-[#421e12]/10 bg-[linear-gradient(180deg,#f3d7c1_0%,#fbf3ec_14%,#fbf3ec_86%,#f3d7c1_100%)] text-[#421e12]"
+    >
       {/* #oils */}
       <section
         id="oils"
         className="mx-auto grid max-w-6xl grid-cols-1 gap-x-16 gap-y-10 px-6 py-24 md:grid-cols-[minmax(0,1fr)_minmax(0,0.62fr)] md:py-32 lg:gap-x-24"
       >
         {/* Heading — first on every breakpoint */}
-        <div className="md:col-start-1 md:row-start-1">
+        <div className="reveal-block md:col-start-1 md:row-start-1">
           <p className="text-xs tracking-[0.22em] uppercase text-[#c8653f]">
             ЖИВА КРАФТОВА ОЛІЯ
           </p>
@@ -362,25 +409,27 @@ export function EditorialSections({ onAddToCart, onOpenOrder }: EditorialSection
         </div>
 
         {/* Video — under the heading on mobile, right column on desktop */}
-        <div className="mx-auto w-full max-w-[320px] md:col-start-2 md:row-span-2 md:row-start-1 md:mx-0 md:max-w-none md:self-center">
+        <div className="reveal-block mx-auto w-full max-w-[320px] md:col-start-2 md:row-span-2 md:row-start-1 md:mx-0 md:max-w-none md:self-center">
           <PressVideo />
         </div>
 
         {/* Description + advantages */}
         <div className="md:col-start-1 md:row-start-2">
-          <p className="max-w-xl text-lg leading-relaxed text-[#421e12]/80">
-            Ми створюємо Llineom Oil для тих, хто цінує чистий склад і справжню свіжість. Жодних
-            консервантів, освітлення чи дезодорації — лише добірне зерно, тиск і час.
-          </p>
-          <p className="mt-4 max-w-xl text-base italic text-[#421e12]/65">
-            Виготовлено родиною Тимців у селі Воля-Баранецька
-          </p>
+          <div className="reveal-block">
+            <p className="max-w-xl text-lg leading-relaxed text-[#421e12]/80">
+              Ми створюємо Llineom Oil для тих, хто цінує чистий склад і справжню свіжість. Жодних
+              консервантів, освітлення чи дезодорації — лише добірне зерно, тиск і час.
+            </p>
+            <p className="mt-4 max-w-xl text-base italic text-[#421e12]/65">
+              Виготовлено родиною Тимців у селі Воля-Баранецька
+            </p>
+          </div>
 
           <ol className="mt-12 border-t border-[#421e12]/15">
             {OIL_PILLARS.map((item) => (
               <li
                 key={item.num}
-                className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-4 border-b border-[#421e12]/15 py-7 md:grid-cols-[4rem_minmax(0,1fr)]"
+                className="reveal-block grid grid-cols-[3rem_minmax(0,1fr)] gap-x-4 border-b border-[#421e12]/15 py-7 md:grid-cols-[4rem_minmax(0,1fr)]"
               >
                 <span
                   aria-hidden="true"
@@ -404,7 +453,7 @@ export function EditorialSections({ onAddToCart, onOpenOrder }: EditorialSection
       {/* #production */}
       <section id="production" className="bg-[#2d130a] py-24 text-[#f7efe6] md:py-32">
         <div className="mx-auto max-w-6xl px-6">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="reveal-block flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <p className="text-xs tracking-[0.22em] uppercase text-[#e0a458]">ВИРОБНИЦТВО</p>
               <h2 className="mt-3 text-4xl leading-[1.05] md:text-6xl">
@@ -419,7 +468,7 @@ export function EditorialSections({ onAddToCart, onOpenOrder }: EditorialSection
 
           <ol className="mt-14 grid grid-cols-1 gap-x-6 gap-y-14 md:grid-cols-2 lg:grid-cols-4">
             {PRODUCTION_STEPS.map((item) => (
-              <li key={item.num} className="mx-auto w-full max-w-[360px] md:max-w-none">
+              <li key={item.num} className="reveal-block mx-auto w-full max-w-[360px] md:max-w-none">
                 <StepClip clips={item.clips} />
                 <div className="mt-6 flex items-baseline gap-3 border-t border-[#f7efe6]/15 pt-5">
                   <span aria-hidden="true" className="text-2xl leading-none text-[#e0a458] tabular-nums">
@@ -439,7 +488,7 @@ export function EditorialSections({ onAddToCart, onOpenOrder }: EditorialSection
 
       {/* #catalog */}
       <section id="catalog" className="mx-auto max-w-6xl px-6 py-24 md:py-32">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className="reveal-block flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="text-xs tracking-[0.22em] uppercase text-[#c8653f]">КАТАЛОГ</p>
             <h2 className="mt-3 text-4xl leading-[1.05] md:text-6xl">
@@ -471,41 +520,72 @@ export function EditorialSections({ onAddToCart, onOpenOrder }: EditorialSection
         </div>
       </section>
 
+      {/* Pre-footer CTA */}
+      <section aria-labelledby="order-fresh-heading" className="mx-auto max-w-6xl px-6 pb-24 md:pb-28">
+        <div className="reveal-block rounded-[32px] border border-[#421e12]/14 bg-[linear-gradient(135deg,#f6e2d0_0%,#fbf3ec_55%,#f2d4bc_100%)] px-6 py-12 text-center shadow-[0_18px_48px_rgba(66,30,18,0.08)] sm:px-12 sm:py-16 md:py-20">
+          <p className="text-xs tracking-[0.22em] uppercase text-[#c8653f]">
+            СВІЖИЙ ВІДЖИМ ПІД ЗАМОВЛЕННЯ
+          </p>
+          <h2
+            id="order-fresh-heading"
+            className="mx-auto mt-3 max-w-2xl text-4xl leading-[1.05] text-balance text-[#421e12] md:text-6xl"
+          >
+            Замовити свіжу олію
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-[#421e12]/78 md:text-lg">
+            Тиснемо невеликі партії щодня у Волі-Баранецькій та відправляємо Новою Поштою по всій
+            Україні. Оберіть потрібний об’єм у каталозі — і ми підготуємо ваш віджим.
+          </p>
+          <div className="mt-8 flex justify-center">
+            <a
+              href="#catalog"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigateSection('catalog');
+              }}
+              className="inline-flex cursor-pointer items-center justify-center rounded-full bg-[#4a2316] px-8 py-4 text-xs tracking-[0.16em] uppercase text-[#fff8f0] shadow-[0_10px_28px_rgba(66,30,18,0.2)] transition-all hover:-translate-y-0.5 hover:bg-[#2d130a]"
+            >
+              ПЕРЕЙТИ ДО КАТАЛОГУ
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* #contacts */}
       <footer
         id="contacts"
-        className="border-t border-[#421e12]/12 bg-[#f0c9ae]/45 py-20 md:py-24"
+        className="border-t border-[#f7efe6]/12 bg-[#230e07] py-20 text-[#f7efe6] md:py-24"
       >
         <div className="mx-auto grid max-w-6xl gap-10 px-6 md:grid-cols-3">
-          <div>
-            <p className="text-xs tracking-[0.2em] uppercase text-[#c8653f]">ДОСТАВКА</p>
-            <h3 className="mt-3 text-3xl">Нова Пошта по Україні</h3>
-            <p className="mt-3 text-base leading-relaxed text-[#421e12]/80">
+          <div className="reveal-block reveal-block--footer">
+            <p className="text-xs tracking-[0.2em] uppercase text-[#e0a458]">ДОСТАВКА</p>
+            <h3 className="mt-3 text-3xl text-[#fff8f0]">Нова Пошта по Україні</h3>
+            <p className="mt-3 text-base leading-relaxed text-[#f7efe6]/75">
               Відправляємо свіжовідтиснуту олію щодня з понеділка по суботу у термозахисному
               пакуванні. Безкоштовна доставка при замовленні від 1 500 ₴.
             </p>
           </div>
 
-          <div>
-            <p className="text-xs tracking-[0.2em] uppercase text-[#c8653f]">ЗБЕРІГАННЯ</p>
-            <h3 className="mt-3 text-3xl">Як зберегти свіжість</h3>
-            <p className="mt-3 text-base leading-relaxed text-[#421e12]/80">
+          <div className="reveal-block reveal-block--footer">
+            <p className="text-xs tracking-[0.2em] uppercase text-[#e0a458]">ЗБЕРІГАННЯ</p>
+            <h3 className="mt-3 text-3xl text-[#fff8f0]">Як зберегти свіжість</h3>
+            <p className="mt-3 text-base leading-relaxed text-[#f7efe6]/75">
               Тримайте пляшку в темному прохолодному місці. Після відкриття зберігайте у
               холодильнику (+2 °C…+6 °C) та використайте протягом 3 місяців. Не нагрівайте.
             </p>
           </div>
 
-          <div>
-            <p className="text-xs tracking-[0.2em] uppercase text-[#c8653f]">КОНТАКТИ</p>
-            <h3 className="mt-3 text-3xl">Llineom Oil</h3>
-            <ul className="mt-4 space-y-2.5 text-base text-[#421e12]/85">
+          <div className="reveal-block reveal-block--footer">
+            <p className="text-xs tracking-[0.2em] uppercase text-[#e0a458]">КОНТАКТИ</p>
+            <h3 className="mt-3 text-3xl text-[#fff8f0]">Llineom Oil</h3>
+            <ul className="mt-4 space-y-2.5 text-base text-[#f7efe6]/85">
               <li>
-                <a href="tel:+380670000000" className="hover:underline">
+                <a href="tel:+380670000000" className="transition-colors hover:text-[#fff8f0] hover:underline">
                   +38 (067) 000-00-00
                 </a>
               </li>
               <li>
-                <a href="mailto:hello@llineom.oil" className="hover:underline">
+                <a href="mailto:hello@llineom.oil" className="transition-colors hover:text-[#fff8f0] hover:underline">
                   hello@llineom.oil
                 </a>
               </li>
@@ -514,7 +594,7 @@ export function EditorialSections({ onAddToCart, onOpenOrder }: EditorialSection
                   href="https://t.me"
                   target="_blank"
                   rel="noreferrer"
-                  className="underline-offset-4 hover:underline"
+                  className="underline-offset-4 transition-colors hover:text-[#fff8f0] hover:underline"
                 >
                   Telegram
                 </a>
@@ -522,7 +602,7 @@ export function EditorialSections({ onAddToCart, onOpenOrder }: EditorialSection
                   href="https://instagram.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="underline-offset-4 hover:underline"
+                  className="underline-offset-4 transition-colors hover:text-[#fff8f0] hover:underline"
                 >
                   Instagram
                 </a>
@@ -531,7 +611,7 @@ export function EditorialSections({ onAddToCart, onOpenOrder }: EditorialSection
           </div>
         </div>
 
-        <div className="mx-auto mt-14 flex max-w-6xl flex-col items-start justify-between gap-4 border-t border-[#421e12]/10 px-6 pt-8 text-xs tracking-[0.14em] uppercase text-[#421e12]/60 sm:flex-row sm:items-center">
+        <div className="mx-auto mt-14 flex max-w-6xl flex-col items-start justify-between gap-4 border-t border-[#f7efe6]/12 px-6 pt-8 text-xs tracking-[0.14em] uppercase text-[#f7efe6]/55 sm:flex-row sm:items-center">
           <span>© {new Date().getFullYear()} LLINEOM OIL · КРАФТОВА ЛЛЯНА ОЛІЯ</span>
           <span>ЗРОБЛЕНО В УКРАЇНІ</span>
         </div>

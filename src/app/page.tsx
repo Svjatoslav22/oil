@@ -17,16 +17,7 @@ import { useScrollStage } from '@/lib/scrollytelling/useScrollStage';
 export default function HomePage() {
   const controller = useScrollStage();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [cart, setCart] = useState<CartItem[]>([
-    {
-      productId: CATALOG_PRODUCTS[0].id,
-      variantId: CATALOG_PRODUCTS[0].variants[0].id,
-      name: CATALOG_PRODUCTS[0].name,
-      variantLabel: CATALOG_PRODUCTS[0].variants[0].label,
-      price: CATALOG_PRODUCTS[0].variants[0].price,
-      quantity: 1,
-    },
-  ]);
+  const [cart, setCart] = useState<CartItem[]>([]);
 
   const handleAddToCart = useCallback(
     (product: CatalogProduct, variant: ProductVariant, quantity: number) => {
@@ -102,6 +93,7 @@ export default function HomePage() {
       <EditorialSections
         onAddToCart={handleAddToCart}
         onOpenOrder={() => setDrawerOpen(true)}
+        onNavigateSection={controller.scrollToSection}
       />
 
       <OrderDrawer

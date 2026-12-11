@@ -77,7 +77,7 @@ export function useScrollStage(): ScrollStageController {
   const statesRef = useRef<StateTable | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
-  const stepRef = useRef<number>(900);
+  const stepRef = useRef<number>(450);
   const lastWRef = useRef<number>(0);
   const lastPRef = useRef<number>(-1);
   const programmaticRef = useRef<boolean>(false);
@@ -114,7 +114,7 @@ export function useScrollStage(): ScrollStageController {
         return;
       }
 
-      const dur = Math.max(0.25, dist * 1.0);
+      const dur = Math.max(0.22, dist * 0.65);
       programmaticRef.current = true;
       if (progTimerRef.current) clearTimeout(progTimerRef.current);
       progTimerRef.current = setTimeout(() => {
@@ -176,7 +176,7 @@ export function useScrollStage(): ScrollStageController {
 
     history.scrollRestoration = 'manual';
     reduceRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    stepRef.current = Math.max(320, window.innerHeight);
+    stepRef.current = Math.max(160, Math.round(window.innerHeight * 0.5));
     lastWRef.current = window.innerWidth;
     let lastH = window.innerHeight;
     let isTouching = false;
@@ -333,7 +333,7 @@ export function useScrollStage(): ScrollStageController {
       const P = curP();
       lastWRef.current = window.innerWidth;
       lastH = window.innerHeight;
-      stepRef.current = Math.max(320, window.innerHeight);
+      stepRef.current = Math.max(160, Math.round(window.innerHeight * 0.5));
       setTrack();
       if (P <= LAST) {
         window.scrollTo(0, P * stepRef.current);
