@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CATALOG_PRODUCTS, type CatalogProduct, type ProductVariant } from '@/data/catalog';
 
 interface EditorialSectionsProps {
@@ -10,17 +10,20 @@ interface EditorialSectionsProps {
 
 const OIL_PILLARS = [
   {
-    eyebrow: '01 · ЗОЛОТИЙ ТА ТЕМНИЙ ЛЬОН',
+    num: '01',
+    eyebrow: 'ЗОЛОТИЙ ТА ТЕМНИЙ ЛЬОН',
     title: 'Два сорти в ідеальному балансі',
     body: 'Золотий льон дарує ніжний вершково-горіховий післясмак, а темний — глибокий аромат і концентровану силу поліненасичених жирних кислот.',
   },
   {
-    eyebrow: '02 · ГАРЯЧИЙ ВІДЖИМ ТА АРОМАТ',
+    num: '02',
+    eyebrow: 'ГАРЯЧИЙ ВІДЖИМ ТА АРОМАТ',
     title: 'Насичений смак і глибокий аромат',
     body: 'Делікатне прогрівання насіння перед пресуванням розкриває теплий горіховий аромат, дарує олії насичений бурштиновий колір та природну чистоту без рафінації.',
   },
   {
-    eyebrow: '03 · ВІДЖИМ ПІД ЗАМОВЛЕННЯ',
+    num: '03',
+    eyebrow: 'ВІДЖИМ ПІД ЗАМОВЛЕННЯ',
     title: 'На столі за 48 годин після пресу',
     body: 'Лляна олія не любить складських полиць. Ми тиснемо невеликі партії щодня і розливаємо у темне скло одразу після відстоювання.',
   },
@@ -52,6 +55,43 @@ const PRODUCTION_STEPS = [
       'Захищаємо олію від ультрафіолету й кисню, щоб ви відчули смак свіжого насіння у кожній ложці.',
   },
 ];
+
+/** Decorative looping clip; paused for users who prefer reduced motion. */
+function PressVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => {
+      if (mq.matches) video.pause();
+      else video.play().catch(() => {});
+    };
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  return (
+    <video
+      ref={ref}
+      className="block aspect-[9/16] w-full rounded-[28px] bg-[#e4b18c] object-cover shadow-[0_24px_60px_rgba(66,30,18,0.18)]"
+      src="/media/clips/press.mp4"
+      poster="/media/clips/press.webp"
+      width={720}
+      height={1280}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      aria-hidden="true"
+      tabIndex={-1}
+      disablePictureInPicture
+    />
+  );
+}
 
 function ProductCard({
   product,
@@ -152,33 +192,58 @@ export function EditorialSections({ onAddToCart, onOpenOrder }: EditorialSection
   return (
     <main className="relative z-20 border-t border-[#421e12]/10 bg-[linear-gradient(180deg,#f3d7c1_0%,#fbf3ec_14%,#fbf3ec_86%,#f3d7c1_100%)] text-[#421e12]">
       {/* #oils */}
-      <section id="oils" className="mx-auto max-w-6xl px-6 py-24 md:py-32">
-        <div className="max-w-3xl">
+      <section
+        id="oils"
+        className="mx-auto grid max-w-6xl grid-cols-1 gap-x-16 gap-y-10 px-6 py-24 md:grid-cols-[minmax(0,1fr)_minmax(0,0.62fr)] md:py-32 lg:gap-x-24"
+      >
+        {/* Heading — first on every breakpoint */}
+        <div className="md:col-start-1 md:row-start-1">
           <p className="text-xs tracking-[0.22em] uppercase text-[#c8653f]">
             ЖИВА КРАФТОВА ОЛІЯ
           </p>
-          <h2 className="mt-3 text-4xl leading-[1.05] md:text-6xl">
-            Смак стиглого льону, збережений без компромісів
+          <h2 className="mt-4 text-[clamp(2.75rem,8.5vw,6rem)] leading-[0.98] tracking-[-0.01em] text-balance">
+            Смак стиглого льону, збережений{' '}
+            <em className="italic text-[#b5731c]">без компромісів</em>
           </h2>
-          <p className="mt-5 text-lg leading-relaxed text-[#421e12]/80">
+        </div>
+
+        {/* Video — under the heading on mobile, right column on desktop */}
+        <div className="mx-auto w-full max-w-[320px] md:col-start-2 md:row-span-2 md:row-start-1 md:mx-0 md:max-w-none md:self-center">
+          <PressVideo />
+        </div>
+
+        {/* Description + advantages */}
+        <div className="md:col-start-1 md:row-start-2">
+          <p className="max-w-xl text-lg leading-relaxed text-[#421e12]/80">
             Ми створюємо Llineom Oil для тих, хто цінує чистий склад і справжню свіжість. Жодних
             консервантів, освітлення чи дезодорації — лише добірне зерно, тиск і час.
           </p>
-        </div>
+          <p className="mt-4 max-w-xl text-base italic text-[#421e12]/65">
+            Виготовлено родиною Тимців у селі Воля-Баранецька
+          </p>
 
-        <div className="mt-14 grid gap-6 md:grid-cols-3">
-          {OIL_PILLARS.map((item) => (
-            <div
-              key={item.eyebrow}
-              className="rounded-[24px] border border-[#421e12]/10 bg-[#f7efe6]/75 p-7"
-            >
-              <span className="text-[11px] tracking-[0.18em] uppercase text-[#c8653f]">
-                {item.eyebrow}
-              </span>
-              <h3 className="mt-3 text-2xl leading-snug">{item.title}</h3>
-              <p className="mt-3 text-base leading-relaxed text-[#421e12]/78">{item.body}</p>
-            </div>
-          ))}
+          <ol className="mt-12 border-t border-[#421e12]/15">
+            {OIL_PILLARS.map((item) => (
+              <li
+                key={item.num}
+                className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-4 border-b border-[#421e12]/15 py-7 md:grid-cols-[4rem_minmax(0,1fr)]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="text-2xl leading-none text-[#b5731c] tabular-nums md:text-3xl"
+                >
+                  {item.num}
+                </span>
+                <div>
+                  <span className="text-[11px] tracking-[0.18em] uppercase text-[#c8653f]">
+                    {item.eyebrow}
+                  </span>
+                  <h3 className="mt-2 text-2xl leading-snug">{item.title}</h3>
+                  <p className="mt-2 text-base leading-relaxed text-[#421e12]/78">{item.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
