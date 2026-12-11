@@ -1,6 +1,7 @@
 import {
   clamp,
   LAST,
+  LAST_PORT,
   type FrameMetrics,
   type LayerConfig,
   type LayerId,
@@ -15,13 +16,16 @@ export function renderFrame(
   metrics: FrameMetrics,
   cueInnerEl: HTMLElement | null,
 ): void {
-  const P = clamp(rawP, 0, LAST);
+  const lastState = metrics.port ? LAST_PORT : LAST;
+  const P = clamp(rawP, 0, lastState);
   if (cueInnerEl) {
     cueInnerEl.style.opacity = String(clamp(1 - P * 4, 0, 1));
   }
 
-  const i = Math.min(LAST - 1, Math.floor(P));
+  const i = Math.min(lastState - 1, Math.floor(P));
   const f = P - i;
+  const pourIdx = metrics.port ? 3 : 2;
+  const catchP = metrics.port ? 6 : 5;
 
   for (const key of Object.keys(layers) as LayerId[]) {
     const l = layers[key];
@@ -33,10 +37,19 @@ export function renderFrame(
     const b = keyStates[i + 1];
     if (!a || !b) continue;
 
-    const lf = i === 2 && l.stagger !== undefined ? clamp((f - l.stagger) / 0.7, 0, 1) : f;
+    let lf = i === pourIdx && l.stagger !== undefined ? clamp((f - l.stagger) / 0.7, 0, 1) : f;
+    if (metrics.port) {
+      if (key === 'funnel' && i === 2) {
+        lf = clamp((f - 0.25) / 0.75, 0, 1);
+      } else if (key === 'funnel' && i === 5) {
+        lf = clamp(f / 0.45, 0, 1);
+      } else if (key === 'bot_m' && i === 5) {
+        lf = clamp((f - 0.35) / 0.65, 0, 1);
+      }
+    }
     let o = a[4] + (b[4] - a[4]) * lf;
     if (l.shadow) {
-      o = i === 6 ? clamp((f - 0.6) / 0.4, 0, 1) : 0;
+      o = i === lastState - 1 ? clamp((f - 0.6) / 0.4, 0, 1) : 0;
     }
     if (l.scrim) {
       o = clamp(1 - P * 2, 0, 1);
@@ -44,7 +57,7 @@ export function renderFrame(
 
     el.style.opacity = String(o);
     if (key === 'ctaBlock') {
-      el.style.pointerEvents = o > 0.95 && rawP <= LAST + 0.15 ? 'auto' : 'none';
+      el.style.pointerEvents = o > 0.95 && rawP <= lastState + 0.15 ? 'auto' : 'none';
     }
     if (l.kind === 'bg') continue;
 
@@ -54,15 +67,15 @@ export function renderFrame(
     if (key === 'bot_m') {
       let dy = 0;
       let g = 0;
-      if (P >= 4.85 && P < 5) {
-        const t = (P - 4.85) / 0.15;
+      if (P >= catchP - 0.15 && P < catchP) {
+        const t = (P - (catchP - 0.15)) / 0.15;
         dy = 4 * Math.sin((t * Math.PI) / 2);
         g = t;
-      } else if (P >= 5 && P <= 5.25) {
-        if (P <= 5.2) {
-          dy = 4 * Math.cos((((P - 5) / 0.2) * Math.PI) / 2);
+      } else if (P >= catchP && P <= catchP + 0.25) {
+        if (P <= catchP + 0.2) {
+          dy = 4 * Math.cos((((P - catchP) / 0.2) * Math.PI) / 2);
         }
-        g = 1 - (P - 5) / 0.25;
+        g = 1 - (P - catchP) / 0.25;
       }
       y += dy;
       el.style.filter =

@@ -3,6 +3,7 @@ import {
   clamp,
   INGREDIENTS,
   NSTATES,
+  NSTATES_PORT,
   SIDES,
   type FrameMetrics,
   type IngredientName,
@@ -85,8 +86,15 @@ export function buildStates(
   const pick = <T,>(d: T, p: T): T => (D ? d : p);
   const sx = (x: number) => W / 2 + (x - W / 2) * spread;
   const asp = (id: LayerId) => layers[id].nh / layers[id].nw;
+  const nStates = port ? NSTATES_PORT : NSTATES;
   const all = (fn: (i: number) => KeyframeTuple): KeyframeTuple[] =>
-    Array.from({ length: NSTATES }, (_, i) => fn(i));
+    Array.from({ length: nStates }, (_, i) => fn(i));
+  // Portrait inserts a dedicated hold state on the ingredient grid (state 2),
+  // shifting funnel / drop / bottle / showcase states by +1 compared to desktop.
+  const shift = port ? 1 : 0;
+  // Extra vertical buffer on portrait so elements parked below the viewport
+  // never peek into view when iOS Safari's address bar collapses during scroll.
+  const safariBelowPad = port ? 240 : 0;
 
   const S = {} as StateTable;
 
@@ -98,7 +106,7 @@ export function buildStates(
   const fh = fw * fieldAsp;
   const Hpx = Wpx * fieldAsp;
   const ft = (vh / 2 - Hpx / 2 - oy) / u;
-  const down = BELOW - ft + 40;
+  const down = BELOW - ft + 40 + safariBelowPad;
   const dn = (i: number) => (i >= 1 ? down : 0);
 
   S.field = all((i) => [W / 2, ft + fh / 2 + dn(i), fw, 0, 1]);
@@ -110,9 +118,9 @@ export function buildStates(
   S.headline = all((i) => [hx, hy + dn(i), 0, 0, 0.96]);
 
   // Backgrounds
-  S.bgField = all((i) => [0, 0, 0, 0, i >= 2 ? 1 : 0]);
+  S.bgField = all((i) => [0, 0, 0, 0, i >= 2 + shift ? 1 : 0]);
   S.scrim = all(() => [0, 0, 0, 0, 0]);
-  S.bgProd = all((i) => [0, 0, 0, 0, i >= 5 ? 1 : 0]);
+  S.bgProd = all((i) => [0, 0, 0, 0, i >= 5 + shift ? 1 : 0]);
 
   // Funnel geometry
   const funW = pick(483, 330);
@@ -122,9 +130,17 @@ export function buildStates(
   const sh4 = pick(-560, -330);
   const sh5 = pick(-810, -610);
   const offTop = ABOVE - funH - 60;
-  const funTops = [BELOW + 60, BELOW + 60, top2, top3, top3 + sh4, offTop, offTop, offTop];
-  S.funnel = all((i) => [W / 2, funTops[i] + funH / 2, funW, 0, i >= 6 ? 0 : 1]);
-  const shifts = [0, 0, 0, 0, sh4, sh5, sh5, sh5];
+  const funPark = BELOW + 60 + safariBelowPad;
+  const funTops = port
+    ? [funPark, funPark, funPark, top2, top3, top3 + sh4, offTop, offTop, offTop]
+    : [BELOW + 60, BELOW + 60, top2, top3, top3 + sh4, offTop, offTop, offTop];
+  S.funnel = all((i) => {
+    const visible = port ? i >= 3 && i <= 5 : i < 6;
+    return [W / 2, funTops[i] + funH / 2, funW, 0, visible ? 1 : 0];
+  });
+  const shifts = port
+    ? [0, 0, 0, 0, 0, sh4, sh5, sh5, sh5]
+    : [0, 0, 0, 0, sh4, sh5, sh5, sh5];
 
   // Ingredients
   type IngHeroTuple = readonly [number, number, number, number];
@@ -155,14 +171,27 @@ export function buildStates(
     cake: [720, 712, 225],
     omega: [1150, 712, 175],
   };
-  const gridP: Record<IngredientName, IngGridTuple> = {
-    gold: [105, 232, 135],
-    dark: [285, 232, 138],
-    ground: [105, 440, 142],
-    flower: [285, 440, 118],
-    cake: [105, 648, 138],
-    omega: [285, 648, 108],
-  };
+  // Portrait 2x3 grid: 3 aligned rows, uniform label-to-image gap, bounded cell height
+  const portColX = [104, 286] as const;
+  const portRowLabelY = [142, 372, 602] as const;
+  const portLabelToImgGap = 24; // distance from label center to image top edge
+  const portMaxW = 136;
+  const portMaxH = 116;
+
+  const portOrder: IngredientName[] = ['gold', 'dark', 'ground', 'flower', 'cake', 'omega'];
+  const gridP = {} as Record<IngredientName, IngGridTuple>;
+  const labelYP = {} as Record<IngredientName, number>;
+  portOrder.forEach((n, idx) => {
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    const a = asp(`i_${n}`);
+    const w = Math.min(portMaxW, portMaxH / a);
+    const h = w * a;
+    const ly = portRowLabelY[row];
+    const imgTop = ly + portLabelToImgGap;
+    gridP[n] = [portColX[col], imgTop + h / 2, w];
+    labelYP[n] = ly;
+  });
   const grid = D ? gridD : gridP;
 
   const cc = pick([720, 175] as const, [195, 190] as const);
@@ -193,22 +222,22 @@ export function buildStates(
 
     S[`i_${n}`] = all((i) => {
       if (i === 0) return [h[0], h[1] + pick(65, 50), h[2], h[3], 1];
-      if (i === 1) return [g[0], g[1], g[2], 0, 1];
-      if (i === 2) return [cc[0] + c[0] * k, cc[1] + c[1] * k, c[2] * k, c[3], 1];
+      if (i === 1 || (port && i === 2)) return [g[0], g[1], g[2], 0, 1];
+      if (i === 2 + shift) return [cc[0] + c[0] * k, cc[1] + c[1] * k, c[2] * k, c[3], 1];
       return [W / 2 + f[0] * dxf, top3 + f[1] * funH + shifts[i], c[2] * k * 0.55, f[3], 0];
     });
 
     const gx = g[0];
-    const ly = g[1] - (g[2] * asp(`i_${n}`)) / 2 - pick(26, 18);
+    const ly = port ? labelYP[n] : g[1] - (g[2] * asp(`i_${n}`)) / 2 - 26;
     S[`t_${n}`] = all((i) => {
       if (i === 0) return [gx, ly + 24, 0, 0, 0];
-      if (i === 1) return [gx, ly, 0, 0, 1];
+      if (i === 1 || (port && i === 2)) return [gx, ly, 0, 0, 1];
       return [gx, ly - 14, 0, 0, 0];
     });
   });
 
   // Big word
-  S.bigword = all((i) => [W / 2, i < 3 ? BELOW + 260 : pick(600, 548) + shifts[i], 0, 0, 1]);
+  S.bigword = all((i) => [W / 2, i < 3 + shift ? BELOW + 260 + safariBelowPad : pick(600, 548) + shifts[i], 0, 0, 1]);
 
   // Drop
   const dw = pick(36, 24);
@@ -217,8 +246,8 @@ export function buildStates(
   const bw5 = pick(310, 195);
   const top5 = pick(440, 450);
   S.drop = all((i) => {
-    if (i <= 3) return [W / 2, spoutTop + dh / 2, dw, 0, 0];
-    if (i === 4) return [W / 2, spoutTop + sh4 + dh / 2, dw, 0, 1];
+    if (i <= 3 + shift) return [W / 2, spoutTop + dh / 2, dw, 0, 0];
+    if (i === 4 + shift) return [W / 2, spoutTop + sh4 + dh / 2, dw, 0, 1];
     return [W / 2, top5 + 0.15 * dh + dh / 2, dw * 0.8, 0, 0];
   });
 
@@ -228,8 +257,8 @@ export function buildStates(
   const pW = pick([340, 410, 340] as const, [145, 180, 145] as const);
   const bW = pick([145, 168, 145] as const, [68, 78, 68] as const);
   const low = pick(420, 300);
-  const E = BELOW + 500;
-  const offs = [E, E, E, E, E, E, low, 0];
+  const E = BELOW + 500 + safariBelowPad;
+  const offs = port ? [E, E, E, E, E, E, E, low, 0] : [E, E, E, E, E, E, low, 0];
   const pAsp = SIDES.map((s) => asp(`p_${s}`));
   const ovl = pick(22, 10);
 
@@ -269,13 +298,13 @@ export function buildStates(
       const ch5 = cw5 * asp(cid);
       const nx = W / 2 + (0.5 - neckC) * bw5;
       S[bid] = all((i) => {
-        if (i <= 4) return [nx, BELOW + 40 + bh5 / 2, bw5, 0, 1];
-        if (i <= 6) return [nx, top5 + bh5 / 2, bw5, 0, 1];
+        if (i <= 4 + shift) return [nx, BELOW + 40 + safariBelowPad + bh5 / 2, bw5, 0, port ? 0 : 1];
+        if (i <= 6 + shift) return [nx, top5 + bh5 / 2, bw5, 0, 1];
         return [bx7, bt7 + bh7 / 2, bW[j], 0, 1];
       });
       S[cid] = all((i) => {
-        if (i <= 5) return [W / 2, ABOVE - ch5 * 2 - 80, cw5, -18, i >= 5 ? 1 : 0];
-        if (i === 6) return [W / 2, top5 - bh5 * 0.008 + ch5 / 2, cw5, 0, 1];
+        if (i <= 5 + shift) return [W / 2, ABOVE - ch5 * 2 - 80, cw5, -18, i >= 5 + shift ? 1 : 0];
+        if (i === 6 + shift) return [W / 2, top5 - bh5 * 0.008 + ch5 / 2, cw5, 0, 1];
         return [pxs[j], ct7 + ch7 / 2, cw7, 0, 1];
       });
     }
@@ -286,8 +315,9 @@ export function buildStates(
   const my = Math.max(pick(145, 185), (navBottomPx + 8 - oy) / u + fsMark * 0.62);
   const cty = my + fsMark * 0.55 + 14 + layers.ctaBlock.nh / u / 2;
 
-  S.ctaBlock = all((i) => [W / 2, cty, 0, 0, i === 7 ? 1 : 0]);
-  S.mark = all((i) => [W / 2, my, 0, 0, i === 7 ? 1 : 0]);
+  const finalState = nStates - 1;
+  S.ctaBlock = all((i) => [W / 2, cty, 0, 0, i === finalState ? 1 : 0]);
+  S.mark = all((i) => [W / 2, my, 0, 0, i === finalState ? 1 : 0]);
 
   return S;
 }

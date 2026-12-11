@@ -9,6 +9,7 @@ import {
   clamp,
   INGREDIENTS,
   LAST,
+  LAST_PORT,
   SIDES,
   type FrameMetrics,
   type LayerConfig,
@@ -78,6 +79,7 @@ export function useScrollStage(): ScrollStageController {
   const lenisRef = useRef<Lenis | null>(null);
 
   const stepRef = useRef<number>(450);
+  const lastStateRef = useRef<number>(LAST);
   const lastWRef = useRef<number>(0);
   const lastPRef = useRef<number>(-1);
   const programmaticRef = useRef<boolean>(false);
@@ -103,7 +105,7 @@ export function useScrollStage(): ScrollStageController {
 
   const goTo = useCallback(
     (target: number) => {
-      const t = clamp(Math.round(target), 0, LAST);
+      const t = clamp(Math.round(target), 0, lastStateRef.current);
       const P = curP();
       const dist = Math.abs(t - P);
       if (dist < 0.002) return;
@@ -174,9 +176,18 @@ export function useScrollStage(): ScrollStageController {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
+    const isPortraitViewport = () => window.innerWidth / window.innerHeight < 0.9;
+    const computeStep = () => {
+      const port = isPortraitViewport();
+      return port
+        ? Math.max(260, Math.round(window.innerHeight * 0.65))
+        : Math.max(160, Math.round(window.innerHeight * 0.5));
+    };
+
     history.scrollRestoration = 'manual';
     reduceRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    stepRef.current = Math.max(160, Math.round(window.innerHeight * 0.5));
+    lastStateRef.current = isPortraitViewport() ? LAST_PORT : LAST;
+    stepRef.current = computeStep();
     lastWRef.current = window.innerWidth;
     let lastH = window.innerHeight;
     let isTouching = false;
@@ -184,7 +195,7 @@ export function useScrollStage(): ScrollStageController {
 
     const setTrack = () => {
       if (trackRef.current) {
-        trackRef.current.style.height = `${LAST * stepRef.current + window.innerHeight}px`;
+        trackRef.current.style.height = `${lastStateRef.current * stepRef.current + window.innerHeight}px`;
       }
     };
 
@@ -254,9 +265,11 @@ export function useScrollStage(): ScrollStageController {
     };
 
     const settle = () => {
+      // On portrait/mobile, keep animation strictly bound to scroll without auto-snapping jumps
+      if (metricsRef.current?.port) return;
       if (programmaticRef.current || isTouching) return;
       const P = curP();
-      if (P >= LAST) return;
+      if (P >= lastStateRef.current) return;
       const base = Math.floor(P);
       const frac = P - base;
       const target = dirRef.current >= 0 ? (frac > 0.12 ? base + 1 : base) : frac < 0.88 ? base : base + 1;
@@ -292,10 +305,11 @@ export function useScrollStage(): ScrollStageController {
       if (targetTag && ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(targetTag)) return;
 
       const P = curP();
-      if (P > LAST + 0.05) return;
+      const lastState = lastStateRef.current;
+      if (P > lastState + 0.05) return;
 
       let t: number | null = null;
-      const down = () => Math.min(LAST, Math.floor(P + 0.01) + 1);
+      const down = () => Math.min(lastState, Math.floor(P + 0.01) + 1);
       const up = () => Math.max(0, Math.ceil(P - 0.01) - 1);
 
       switch (e.key) {
@@ -314,7 +328,7 @@ export function useScrollStage(): ScrollStageController {
           t = 0;
           break;
         case 'End':
-          t = LAST;
+          t = lastState;
           break;
       }
 
@@ -333,9 +347,10 @@ export function useScrollStage(): ScrollStageController {
       const P = curP();
       lastWRef.current = window.innerWidth;
       lastH = window.innerHeight;
-      stepRef.current = Math.max(160, Math.round(window.innerHeight * 0.5));
+      lastStateRef.current = isPortraitViewport() ? LAST_PORT : LAST;
+      stepRef.current = computeStep();
       setTrack();
-      if (P <= LAST) {
+      if (P <= lastStateRef.current) {
         window.scrollTo(0, P * stepRef.current);
       }
       build();

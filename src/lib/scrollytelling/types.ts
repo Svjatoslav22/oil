@@ -1,5 +1,7 @@
 export const NSTATES = 8 as const;
 export const LAST = 7 as const;
+export const NSTATES_PORT = 9 as const;
+export const LAST_PORT = 8 as const;
 
 export type StateIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
