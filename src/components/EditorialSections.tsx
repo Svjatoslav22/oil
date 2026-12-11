@@ -29,32 +29,125 @@ const OIL_PILLARS = [
   },
 ];
 
-const PRODUCTION_STEPS = [
+type Clip = { src: string; poster: string };
+
+const PRODUCTION_STEPS: {
+  num: string;
+  label: string;
+  title: string;
+  detail: string;
+  clips: Clip[];
+}[] = [
   {
-    step: 'КРОК I',
-    title: 'Добірне фермерське насіння',
-    detail:
-      'Обираємо чисте українське насіння льону без домішок і хімічної обробки, перевіряємо вологість та олійність кожної партії.',
+    num: '01',
+    label: 'НАСІННЯ',
+    title: 'Насіння льону',
+    detail: 'Усе починається з насіння золотого й темного льону, яке ми перебираємо в долонях.',
+    clips: [{ src: '/media/clips/seeds.mp4', poster: '/media/clips/seeds.webp' }],
   },
   {
-    step: 'КРОК II',
-    title: 'Крафтовий гарячий віджим',
-    detail:
-      'Насіння рівномірно прогрівається перед пресуванням, що дозволяє розкрити насичений аромат, оксамитовий смак і отримати свіжу ароматну макуху.',
+    num: '02',
+    label: 'ПОДРІБНЕННЯ',
+    title: 'Помел',
+    detail: 'Насіння проходить через млин і перетворюється на дрібний помел.',
+    clips: [{ src: '/media/clips/mill.mp4', poster: '/media/clips/mill.webp' }],
   },
   {
-    step: 'КРОК III',
-    title: 'Природне відстоювання',
-    detail:
-      'Жодної агресивної фільтрації — легкий осад на дні свідчить про натуральність і збереження фосфоліпідів.',
+    num: '03',
+    label: 'ПРОГРІВАННЯ',
+    title: 'Піч і тепло',
+    detail: 'Розпалюємо піч дровами й прогріваємо помел перед пресуванням.',
+    clips: [{ src: '/media/clips/heat.mp4', poster: '/media/clips/heat.webp' }],
   },
   {
-    step: 'КРОК IV',
-    title: 'Темне скло та воскова пробка',
-    detail:
-      'Захищаємо олію від ультрафіолету й кисню, щоб ви відчули смак свіжого насіння у кожній ложці.',
+    num: '04',
+    label: 'ВІДЖИМ І РОЗЛИВ',
+    title: 'Прес і пляшка',
+    detail: 'Під пресом олія стікає тонким струменем, а потім ми розливаємо її у пляшки.',
+    clips: [
+      { src: '/media/clips/press.mp4', poster: '/media/clips/press.webp' },
+      { src: '/media/clips/bottle.mp4', poster: '/media/clips/bottle.webp' },
+    ],
   },
 ];
+
+/**
+ * Vertical clip(s) that play only while on screen. A single clip loops;
+ * several clips play in turn with a crossfade. Paused for reduced motion.
+ */
+function StepClip({ clips }: { clips: Clip[] }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const [active, setActive] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const multi = clips.length > 1;
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
+      threshold: 0.25,
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    videoRefs.current.forEach((v, i) => {
+      if (!v) return;
+      if (i === active && visible && !reduced) v.play().catch(() => {});
+      else v.pause();
+    });
+  }, [active, visible, reduced]);
+
+  const handleEnded = (i: number) => {
+    if (!multi) return;
+    const next = (i + 1) % clips.length;
+    const v = videoRefs.current[next];
+    if (v) v.currentTime = 0;
+    setActive(next);
+  };
+
+  return (
+    <div
+      ref={wrapRef}
+      className="relative aspect-[9/16] w-full overflow-hidden rounded-[22px] bg-[#421e12]"
+    >
+      {clips.map((clip, i) => (
+        <video
+          key={clip.src}
+          ref={(el) => {
+            videoRefs.current[i] = el;
+          }}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+            i === active ? 'opacity-100' : 'opacity-0'
+          }`}
+          src={clip.src}
+          poster={clip.poster}
+          width={720}
+          height={1280}
+          muted
+          loop={!multi}
+          playsInline
+          preload="metadata"
+          onEnded={() => handleEnded(i)}
+          aria-hidden="true"
+          tabIndex={-1}
+          disablePictureInPicture
+        />
+      ))}
+    </div>
+  );
+}
 
 /** Decorative looping clip; paused for users who prefer reduced motion. */
 function PressVideo() {
@@ -248,38 +341,38 @@ export function EditorialSections({ onAddToCart, onOpenOrder }: EditorialSection
       </section>
 
       {/* #production */}
-      <section
-        id="production"
-        className="border-y border-[#421e12]/10 bg-[#f7efe6]/65 py-24 md:py-32"
-      >
+      <section id="production" className="bg-[#2d130a] py-24 text-[#f7efe6] md:py-32">
         <div className="mx-auto max-w-6xl px-6">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <p className="text-xs tracking-[0.22em] uppercase text-[#c8653f]">ВИРОБНИЦТВО</p>
+              <p className="text-xs tracking-[0.22em] uppercase text-[#e0a458]">ВИРОБНИЦТВО</p>
               <h2 className="mt-3 text-4xl leading-[1.05] md:text-6xl">
-                Шлях від поля до темної пляшки
+                Шлях від насіння до пляшки
               </h2>
             </div>
-            <p className="max-w-md text-base leading-relaxed text-[#421e12]/75">
+            <p className="max-w-md text-base leading-relaxed text-[#f7efe6]/70">
               Невелика крафтова олійня з контролем температури на кожному етапі. Пресуємо в день
               підтвердження замовлення.
             </p>
           </div>
 
-          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-14 grid grid-cols-1 gap-x-6 gap-y-14 md:grid-cols-2 lg:grid-cols-4">
             {PRODUCTION_STEPS.map((item) => (
-              <div
-                key={item.step}
-                className="rounded-[22px] border border-[#421e12]/10 bg-[#fbf3ec] p-6"
-              >
-                <span className="text-[11px] tracking-[0.2em] uppercase text-[#c8653f]">
-                  {item.step}
-                </span>
+              <li key={item.num} className="mx-auto w-full max-w-[360px] md:max-w-none">
+                <StepClip clips={item.clips} />
+                <div className="mt-6 flex items-baseline gap-3 border-t border-[#f7efe6]/15 pt-5">
+                  <span aria-hidden="true" className="text-2xl leading-none text-[#e0a458] tabular-nums">
+                    {item.num}
+                  </span>
+                  <span className="text-[11px] tracking-[0.2em] uppercase text-[#f7efe6]/55">
+                    {item.label}
+                  </span>
+                </div>
                 <h3 className="mt-3 text-2xl leading-snug">{item.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-[#421e12]/78">{item.detail}</p>
-              </div>
+                <p className="mt-2 text-sm leading-relaxed text-[#f7efe6]/72">{item.detail}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
