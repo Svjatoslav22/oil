@@ -19,7 +19,10 @@ export function renderFrame(
   const lastState = metrics.port ? LAST_PORT : LAST;
   const P = clamp(rawP, 0, lastState);
   if (cueInnerEl) {
-    cueInnerEl.style.opacity = String(clamp(1 - P * 4, 0, 1));
+    const cueOpacity = clamp(1 - P * 4, 0, 1);
+    cueInnerEl.style.opacity = String(cueOpacity);
+    // The cue holds a button: hide it fully so it cannot be clicked or focused once faded.
+    cueInnerEl.style.visibility = cueOpacity === 0 ? 'hidden' : '';
   }
 
   const i = Math.min(lastState - 1, Math.floor(P));

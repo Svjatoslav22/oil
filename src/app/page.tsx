@@ -88,7 +88,10 @@ export default function HomePage() {
       />
 
       <OilScrollStage controller={controller} onOpenOrder={() => setDrawerOpen(true)} />
-      <ScrollCue cueInnerRef={controller.cueInnerRef} />
+      <ScrollCue
+        cueInnerRef={controller.cueInnerRef}
+        onOrder={() => controller.scrollToSection('catalog')}
+      />
 
       <EditorialSections
         onAddToCart={handleAddToCart}

@@ -39,6 +39,8 @@ export function OrderDrawer({
     customerName: string;
     city: string;
   } | null>(null);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
 
   useEffect(() => {
     if (!open) return;
@@ -67,24 +69,51 @@ export function OrderDrawer({
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (items.length === 0) return;
+    if (sending || items.length === 0) return;
     if (!validate()) return;
 
-    const orderNumber = `LL-${Math.floor(1000 + Math.random() * 9000)}`;
-    setSubmittedOrder({
-      orderNumber,
-      total,
-      customerName: name.trim(),
-      city: city.trim(),
-    });
-    onClearCart();
+    setSending(true);
+    setSendError('');
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          phone,
+          city,
+          comment,
+          items: items.map(({ productId, variantId, quantity }) => ({
+            productId,
+            variantId,
+            quantity,
+          })),
+        }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data: { orderNumber: string; total: number } = await res.json();
+      setSubmittedOrder({
+        orderNumber: data.orderNumber,
+        total: data.total,
+        customerName: name.trim(),
+        city: city.trim(),
+      });
+      setComment('');
+      onClearCart();
+    } catch {
+      // The cart and the typed fields stay, so the customer can simply retry.
+      setSendError('Замовлення не надіслано. Перевірте інтернет і спробуйте ще раз.');
+    } finally {
+      setSending(false);
+    }
   };
 
   const handleResetAndClose = () => {
     setSubmittedOrder(null);
     setErrors({});
+    setSendError('');
     onClose();
   };
 
@@ -94,62 +123,63 @@ export function OrderDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#2d130a]/45 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-[#230e07]/55 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="Оформлення замовлення"
       onClick={handleResetAndClose}
     >
       <div
-        className="flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto bg-[#fbf3ec] p-6 text-[#421e12] shadow-2xl sm:p-8"
+        className="editorial-grain flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto border-l border-[#421e12]/35 bg-[#f8efe5] p-5 text-[#421e12] sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
-        <div>
-          <div className="flex items-center justify-between border-b border-[#421e12]/12 pb-5">
+        <div className="relative z-10">
+          <div className="flex items-center justify-between border-b-[3px] border-double border-[#421e12]/35 pb-5">
             <div>
-              <p className="text-[11px] tracking-[0.2em] uppercase text-[#c8653f]">
-                LLINEOM OIL
+              <p className="text-sm tracking-[0.12em] uppercase text-[#8c520c]">
+                LLINEOM OIL · ФОРМУЛЯР
               </p>
-              <h2 className="mt-1 text-3xl">Ваше замовлення</h2>
+              <h2 className="mt-1 text-3xl sm:text-4xl">Ваше замовлення</h2>
             </div>
             <button
               type="button"
               aria-label="Закрити"
               onClick={handleResetAndClose}
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#421e12]/15 text-xl text-[#421e12] transition-colors hover:bg-[#421e12]/8"
+              className="flex h-11 w-11 cursor-pointer items-center justify-center border border-[#421e12]/55 text-2xl text-[#421e12] transition-colors hover:border-[#8c520c] hover:text-[#8c520c]"
             >
               ×
             </button>
           </div>
 
           {submittedOrder ? (
-            <div className="mt-8 rounded-[24px] border border-[#421e12]/12 bg-[#f7efe6] p-7 text-center">
-              <p className="text-xs tracking-[0.2em] uppercase text-[#c8653f]">
+            <div className="apothecary-frame mt-8 p-6 text-center sm:p-8">
+              <p className="text-sm tracking-[0.12em] uppercase text-[#8c520c]">
                 ЗАМОВЛЕННЯ ПРИЙНЯТО · {submittedOrder.orderNumber}
               </p>
               <h3 className="mt-3 text-3xl">Дякуємо, {submittedOrder.customerName}!</h3>
-              <p className="mt-3 text-base leading-relaxed text-[#421e12]/80">
-                Ми вже готуємо свіжий віджим на суму <strong>{submittedOrder.total} ₴</strong>.
-                Місто: {submittedOrder.city}. Ми зв’яжемося з вами для підтвердження.
+              <p className="mt-3 text-lg leading-[1.6] text-[#5c3322]">
+                Ми вже готуємо свіжий віджим на суму{' '}
+                <strong className="text-[#8c520c]">{submittedOrder.total} ₴</strong>. Місто:{' '}
+                {submittedOrder.city}. Ми зв’яжемося з вами для підтвердження.
               </p>
               <button
                 type="button"
                 onClick={handleResetAndClose}
-                className="mt-7 w-full cursor-pointer rounded-full bg-[#4a2316] px-6 py-3.5 text-xs tracking-[0.16em] uppercase text-[#fff8f0] transition-colors hover:bg-[#2d130a]"
+                className="mt-7 w-full cursor-pointer border border-[#421e12] bg-[#421e12] px-6 py-4 text-sm tracking-[0.12em] uppercase text-[#fff8f0] transition-colors hover:border-[#8c520c] hover:bg-[#2b1209]"
               >
                 ПОВЕРНУТИСЯ НА САЙТ
               </button>
             </div>
           ) : items.length === 0 ? (
-            <div className="mt-10 rounded-[24px] border border-[#421e12]/12 bg-[#f7efe6]/80 p-7 text-center">
-              <p className="text-xl">Кошик поки порожній</p>
-              <p className="mt-2 text-sm text-[#421e12]/70">
+            <div className="apothecary-frame mt-10 p-6 text-center sm:p-8">
+              <p className="text-2xl">Кошик поки порожній</p>
+              <p className="mt-2 text-base text-[#5c3322]">
                 Оберіть позиції в каталозі або додайте наш бестселер:
               </p>
               <button
                 type="button"
                 onClick={onQuickAddDefault}
-                className="mt-5 cursor-pointer rounded-full bg-[#4a2316] px-6 py-3 text-xs tracking-[0.14em] uppercase text-[#fff8f0] transition-colors hover:bg-[#2d130a]"
+                className="mt-5 cursor-pointer border border-[#421e12] bg-[#421e12] px-6 py-3.5 text-sm tracking-[0.12em] uppercase text-[#fff8f0] transition-colors hover:border-[#8c520c] hover:bg-[#2b1209]"
               >
                 + {defaultProduct.name} ({defaultProduct.variants[0].label}) ·{' '}
                 {defaultProduct.variants[0].price} ₴
@@ -157,41 +187,43 @@ export function OrderDrawer({
             </div>
           ) : (
             <>
-              <ul className="mt-6 divide-y divide-[#421e12]/10">
+              <ul className="mt-6 divide-y divide-[#421e12]/20">
                 {items.map((item) => (
                   <li
                     key={`${item.productId}-${item.variantId}`}
-                    className="flex items-center justify-between gap-4 py-4"
+                    className="flex flex-wrap items-center justify-between gap-3 py-4"
                   >
                     <div>
-                      <p className="text-lg leading-snug">{item.name}</p>
-                      <p className="text-xs tracking-[0.12em] uppercase text-[#421e12]/60">
+                      <p className="text-xl leading-snug text-[#421e12]">{item.name}</p>
+                      <p className="text-sm tracking-[0.12em] uppercase text-[#5c3322] tabular-nums">
                         {item.variantLabel} · {item.price} ₴
                       </p>
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <div className="flex items-center rounded-full border border-[#421e12]/20 bg-[#f7efe6] px-1.5 py-0.5">
+                      <div className="inline-flex items-center border border-[#421e12]/55 bg-[#f3e5d5]">
                         <button
                           type="button"
                           aria-label="Зменшити"
                           onClick={() => onUpdateQty(item.productId, item.variantId, -1)}
-                          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-sm hover:bg-[#421e12]/10"
+                          className="flex h-8 w-8 cursor-pointer items-center justify-center text-base text-[#421e12] hover:bg-[#421e12]/10"
                         >
                           −
                         </button>
-                        <span className="min-w-6 text-center text-sm">{item.quantity}</span>
+                        <span className="min-w-7 border-x border-[#421e12]/20 px-1.5 text-center text-sm text-[#421e12] tabular-nums">
+                          {item.quantity}
+                        </span>
                         <button
                           type="button"
                           aria-label="Збільшити"
                           onClick={() => onUpdateQty(item.productId, item.variantId, 1)}
-                          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-sm hover:bg-[#421e12]/10"
+                          className="flex h-8 w-8 cursor-pointer items-center justify-center text-base text-[#421e12] hover:bg-[#421e12]/10"
                         >
                           +
                         </button>
                       </div>
 
-                      <span className="min-w-16 text-right text-base">
+                      <span className="min-w-16 text-right text-lg text-[#8c520c] tabular-nums">
                         {item.price * item.quantity} ₴
                       </span>
 
@@ -199,7 +231,7 @@ export function OrderDrawer({
                         type="button"
                         aria-label="Видалити"
                         onClick={() => onRemoveItem(item.productId, item.variantId)}
-                        className="cursor-pointer text-sm text-[#421e12]/45 hover:text-[#421e12]"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center text-sm text-[#5c3322] transition-colors hover:text-[#421e12]"
                       >
                         ✕
                       </button>
@@ -208,58 +240,73 @@ export function OrderDrawer({
                 ))}
               </ul>
 
-              <div className="mt-4 flex items-center justify-between border-t border-[#421e12]/15 pt-4">
-                <span className="text-xs tracking-[0.16em] uppercase text-[#421e12]/70">
+              <div className="mt-4 flex items-baseline justify-between border-t-[3px] border-double border-[#421e12]/35 pt-4">
+                <span className="text-sm tracking-[0.12em] uppercase text-[#5c3322]">
                   РАЗОМ ДО СПЛАТИ
                 </span>
-                <span className="text-2xl">{total} ₴</span>
+                <span className="text-3xl text-[#8c520c] tabular-nums">{total} ₴</span>
               </div>
 
               <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-xs tracking-[0.14em] uppercase text-[#421e12]/75">
+                  <label className="mb-1.5 block text-sm tracking-[0.12em] uppercase text-[#5c3322]">
                     ІМ’Я ТА ПРІЗВИЩЕ *
                   </label>
                   <input
                     type="text"
                     value={name}
+                    aria-invalid={Boolean(errors.name)}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Олена Коваленко"
-                    className="w-full rounded-2xl border border-[#421e12]/20 bg-[#fff8f0] px-4 py-3 text-base text-[#421e12] outline-none focus:border-[#421e12]"
+                    className="w-full border border-[#421e12]/55 bg-[#fff8f0] px-4 py-3 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
                   />
-                  {errors.name && <p className="mt-1 text-xs text-[#b5371c]">{errors.name}</p>}
+                  {errors.name && (
+                    <p role="alert" className="mt-1 text-sm text-[#9e2a12]">
+                      Помилка: {errors.name}
+                    </p>
+                  )}
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs tracking-[0.14em] uppercase text-[#421e12]/75">
+                  <label className="mb-1.5 block text-sm tracking-[0.12em] uppercase text-[#5c3322]">
                     ТЕЛЕФОН *
                   </label>
                   <input
                     type="tel"
                     value={phone}
+                    aria-invalid={Boolean(errors.phone)}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+380 67 123 45 67"
-                    className="w-full rounded-2xl border border-[#421e12]/20 bg-[#fff8f0] px-4 py-3 text-base text-[#421e12] outline-none focus:border-[#421e12]"
+                    className="w-full border border-[#421e12]/55 bg-[#fff8f0] px-4 py-3 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
                   />
-                  {errors.phone && <p className="mt-1 text-xs text-[#b5371c]">{errors.phone}</p>}
+                  {errors.phone && (
+                    <p role="alert" className="mt-1 text-sm text-[#9e2a12]">
+                      Помилка: {errors.phone}
+                    </p>
+                  )}
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs tracking-[0.14em] uppercase text-[#421e12]/75">
+                  <label className="mb-1.5 block text-sm tracking-[0.12em] uppercase text-[#5c3322]">
                     МІСТО *
                   </label>
                   <input
                     type="text"
                     value={city}
+                    aria-invalid={Boolean(errors.city)}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="Київ"
-                    className="w-full rounded-2xl border border-[#421e12]/20 bg-[#fff8f0] px-4 py-3 text-base text-[#421e12] outline-none focus:border-[#421e12]"
+                    className="w-full border border-[#421e12]/55 bg-[#fff8f0] px-4 py-3 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
                   />
-                  {errors.city && <p className="mt-1 text-xs text-[#b5371c]">{errors.city}</p>}
+                  {errors.city && (
+                    <p role="alert" className="mt-1 text-sm text-[#9e2a12]">
+                      Помилка: {errors.city}
+                    </p>
+                  )}
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs tracking-[0.14em] uppercase text-[#421e12]/75">
+                  <label className="mb-1.5 block text-sm tracking-[0.12em] uppercase text-[#5c3322]">
                     КОМЕНТАР ДО ЗАМОВЛЕННЯ
                   </label>
                   <textarea
@@ -267,15 +314,22 @@ export function OrderDrawer({
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     placeholder="Побажання щодо відправки чи дзвінка"
-                    className="w-full resize-none rounded-2xl border border-[#421e12]/20 bg-[#fff8f0] px-4 py-2.5 text-base text-[#421e12] outline-none focus:border-[#421e12]"
+                    className="w-full resize-none border border-[#421e12]/55 bg-[#fff8f0] px-4 py-2.5 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
                   />
                 </div>
 
+                {sendError && (
+                  <p role="alert" className="text-base text-[#9e2a12]">
+                    {sendError}
+                  </p>
+                )}
+
                 <button
                   type="submit"
-                  className="mt-2 w-full cursor-pointer rounded-full bg-[#4a2316] px-6 py-4 text-xs tracking-[0.16em] uppercase text-[#fff8f0] shadow-[0_8px_24px_rgba(66,30,18,0.22)] transition-colors hover:bg-[#2d130a]"
+                  disabled={sending}
+                  className="mt-2 w-full cursor-pointer disabled:cursor-wait disabled:opacity-60 border border-[#421e12] bg-[#421e12] px-6 py-4 text-sm tracking-[0.12em] uppercase text-[#fff8f0] transition-colors hover:border-[#8c520c] hover:bg-[#2b1209] hover:text-[#f5cf8b]"
                 >
-                  ПІДТВЕРДИТИ ЗАМОВЛЕННЯ · {total} ₴
+                  {sending ? 'НАДСИЛАЄМО…' : `ПІДТВЕРДИТИ ЗАМОВЛЕННЯ · ${total} ₴`}
                 </button>
               </form>
             </>

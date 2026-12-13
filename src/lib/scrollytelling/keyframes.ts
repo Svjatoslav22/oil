@@ -237,7 +237,7 @@ export function buildStates(
   });
 
   // Big word
-  S.bigword = all((i) => [W / 2, i < 3 + shift ? BELOW + 260 + safariBelowPad : pick(600, 548) + shifts[i], 0, 0, 1]);
+  S.bigword = all((i) => [W / 2, i < 3 + shift ? BELOW + 260 + safariBelowPad : pick(600, 548) + shifts[i], 0, 0, i < 4 + shift ? 1 : 0]);
 
   // Drop
   const dw = pick(36, 24);

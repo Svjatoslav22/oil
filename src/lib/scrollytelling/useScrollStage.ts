@@ -180,8 +180,8 @@ export function useScrollStage(): ScrollStageController {
     const computeStep = () => {
       const port = isPortraitViewport();
       return port
-        ? Math.max(260, Math.round(window.innerHeight * 0.65))
-        : Math.max(160, Math.round(window.innerHeight * 0.5));
+        ? Math.max(200, Math.round(window.innerHeight * 0.45))
+        : Math.max(140, Math.round(window.innerHeight * 0.3));
     };
 
     history.scrollRestoration = 'manual';
@@ -209,7 +209,7 @@ export function useScrollStage(): ScrollStageController {
       const fsHead = pick(210, 96);
       const fsBig = pick(280, 96);
       const fsMark = pick(96, 56);
-      const fsLbl = Math.max(11, pick(20, 13) * u);
+      const fsLbl = Math.max(13, pick(20, 13) * u);
 
       const els = elementsRef.current;
       const headlineEl = els.get('headline');
@@ -219,7 +219,7 @@ export function useScrollStage(): ScrollStageController {
       if (bigwordEl) bigwordEl.style.fontSize = `${fsBig * u}px`;
       if (markEl) markEl.style.fontSize = `${fsMark * u}px`;
       if (ctaSubRef.current) {
-        ctaSubRef.current.style.fontSize = `${Math.max(pick(13, 11), pick(16, 12) * u)}px`;
+        ctaSubRef.current.style.fontSize = `${Math.max(pick(16, 14), pick(16, 12) * u)}px`;
       }
       if (ctaLinkRef.current) {
         ctaLinkRef.current.style.fontSize = `${Math.max(13, 15 * u)}px`;
