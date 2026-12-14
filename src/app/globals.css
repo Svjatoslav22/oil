@@ -708,3 +708,53 @@ footer :focus-visible {
     border-color: CanvasText;
   }
 }
+
+/* Production ribbon: endless auto-scroll over three identical lists */
+.ribbon {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.ribbon img {
+  pointer-events: none;
+}
+
+.ribbon-track {
+  display: flex;
+  width: max-content;
+  animation: ribbonMove 50s linear infinite;
+}
+
+@keyframes ribbonMove {
+  to {
+    transform: translate3d(-33.3333%, 0, 0);
+  }
+}
+
+.ribbon[data-paused="true"] .ribbon-track {
+  animation-play-state: paused;
+}
+
+/* Hover only where a real pointer exists, so a tap does not leave the ribbon stuck */
+@media (hover: hover) {
+  .ribbon:hover .ribbon-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Reduced motion: no auto-movement, the single list is scrolled by hand */
+@media (prefers-reduced-motion: reduce) {
+  .ribbon {
+    overflow-x: auto;
+  }
+
+  .ribbon-track {
+    animation: none;
+    padding-left: 20px;
+  }
+
+  .ribbon-clone {
+    display: none !important;
+  }
+}
