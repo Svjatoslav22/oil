@@ -57,8 +57,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     imageWidth: 1280,
     imageHeight: 960,
     variants: [
-      { id: '500g', label: '500 г', price: 180 },
-      { id: '1kg', label: '1 кг', price: 330, badge: 'Вигідна ціна' },
+      { id: '6kg', label: '6 кг', price: 150 },
     ],
   },
 ];
