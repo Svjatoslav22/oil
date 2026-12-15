@@ -10,9 +10,9 @@ interface FloatingHeaderProps {
 }
 
 const NAV_LINKS = [
-  { id: 'production', label: 'ВИРОБНИЦТВО' },
-  { id: 'catalog', label: 'КАТАЛОГ' },
-  { id: 'contacts', label: 'КОНТАКТИ' },
+  { id: 'production', label: 'Виробництво' },
+  { id: 'catalog', label: 'Каталог' },
+  { id: 'contacts', label: 'Контакти' },
 ] as const;
 
 export function FloatingHeader({
@@ -90,7 +90,7 @@ export function FloatingHeader({
               onOpenOrder();
             }}
           >
-            {cartCount > 0 ? `ЗАМОВИТИ (${cartCount})` : 'ЗАМОВИТИ'}
+            {cartCount > 0 ? `Замовити (${cartCount})` : 'Замовити'}
           </a>
           <button
             id="menuToggle"

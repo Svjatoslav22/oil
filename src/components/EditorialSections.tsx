@@ -56,14 +56,14 @@ function CatalogProductCard({
 
   return (
     <article
-      className={`reveal-block group grid grid-cols-1 gap-6 rounded-[32px] border border-[#421e12]/12 bg-[#fbf3ec]/90 p-5 shadow-[0_14px_40px_rgba(66,30,18,0.07)] backdrop-blur-sm sm:p-7 md:gap-8 lg:gap-10 ${
+      className={`reveal-block grid grid-cols-1 gap-6 rounded-[20px] border border-[#421e12]/12 bg-[#fbf3ec] p-3 md:gap-6 lg:gap-8 ${
         featured
           ? 'md:grid-cols-[minmax(0,0.82fr)_minmax(0,1fr)]'
           : 'md:grid-cols-[minmax(0,0.92fr)_minmax(0,1fr)]'
       }`}
     >
       <div
-        className={`relative overflow-hidden rounded-[22px] bg-[#e4b18c]/30 ${
+        className={`relative overflow-hidden rounded-[8px] bg-[#e4b18c]/30 ${
           featured ? 'aspect-[4/5] max-h-[540px] w-full md:h-full md:max-h-none' : 'aspect-[4/3] w-full md:h-full'
         }`}
       >
@@ -75,40 +75,40 @@ function CatalogProductCard({
           height={product.imageHeight}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover object-center transition-transform duration-500 motion-reduce:transition-none group-hover:scale-[1.02]"
+          className="h-full w-full object-cover object-center"
         />
         {activeBadge && (
-          <span className="absolute top-4 left-4 rounded-full bg-[#4a2316]/92 px-3.5 py-1.5 text-[13px] tracking-[0.14em] uppercase text-[#fff8f0] backdrop-blur-xs">
+          <span className="absolute top-4 left-4 rounded-[6px] bg-[#4a2316] px-4 py-2 text-[13px] tracking-[0.01em] text-[#fff8f0]">
             {activeBadge}
           </span>
         )}
       </div>
 
-      <div className="flex flex-col justify-between py-1">
+      <div className="flex flex-col justify-between px-3 py-3 sm:px-4 md:py-4">
         <div>
-          <p className="text-[13px] tracking-[0.18em] uppercase text-[#c8653f]">{subtitleText}</p>
+          <p className="text-[13px] tracking-[0.01em] text-[#8c520c]">{subtitleText}</p>
 
           <h3
-            className={`mt-2.5 leading-[1.05] text-[#421e12] ${
+            className={`mt-3 leading-[1.05] text-[#421e12] ${
               featured ? 'text-4xl md:text-5xl' : 'text-3xl md:text-4xl'
             }`}
           >
             {product.name}
           </h3>
 
-          <p className="mt-3.5 text-base leading-relaxed text-[#421e12]/80 md:text-lg">
+          <p className="mt-4 text-base leading-relaxed text-[#421e12]/80 md:text-lg">
             {product.description}
           </p>
 
           {product.variants.length > 1 ? (
             <div className="mt-6">
-              <p className="mb-2.5 text-[13px] tracking-[0.16em] uppercase text-[#5c3322]">
+              <p className="mb-3 text-[13px] tracking-[0.01em] text-[#5c3322]">
                 {variantHeading}
               </p>
               <div
                 role="radiogroup"
                 aria-label={variantHeading}
-                className={`grid gap-2.5 ${
+                className={`grid gap-3 ${
                   product.variants.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:max-w-sm'
                 }`}
               >
@@ -121,13 +121,13 @@ function CatalogProductCard({
                       role="radio"
                       aria-checked={active}
                       onClick={() => setSelectedVariantId(variant.id)}
-                      className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border px-3 py-3 text-center transition-colors ${
+                      className={`flex cursor-pointer flex-col items-center justify-center rounded-[10px] border px-3 py-3 text-center transition-colors ${
                         active
-                          ? 'border-[#4a2316] bg-[#4a2316] text-[#fff8f0] shadow-[0_6px_18px_rgba(66,30,18,0.16)]'
+                          ? 'border-[#4a2316] bg-[#4a2316] text-[#fff8f0]'
                           : 'border-[#421e12]/18 bg-[#f7efe6]/70 text-[#421e12] hover:border-[#421e12]/45'
                       }`}
                     >
-                      <span className="text-sm tracking-[0.06em] uppercase sm:text-base">
+                      <span className="text-sm tracking-[0.01em] sm:text-base">
                         {variant.label}
                       </span>
                       <span
@@ -144,11 +144,11 @@ function CatalogProductCard({
             </div>
           ) : (
             <div className="mt-6">
-              <p className="mb-2.5 text-[13px] tracking-[0.16em] uppercase text-[#5c3322]">
+              <p className="mb-3 text-[13px] tracking-[0.01em] text-[#5c3322]">
                 Фасування
               </p>
-              <div className="inline-flex items-baseline gap-2 rounded-2xl border border-[#421e12]/18 bg-[#f7efe6]/70 px-4 py-2.5 text-[#421e12]">
-                <span className="text-base tracking-[0.06em] uppercase">
+              <div className="inline-flex items-baseline gap-2 rounded-[10px] border border-[#421e12]/18 bg-[#f7efe6]/70 px-4 py-3 text-[#421e12]">
+                <span className="text-base tracking-[0.01em]">
                   {activeVariant.label}
                 </span>
                 <span className="text-sm tabular-nums text-[#5c3322]">· {activeVariant.price} ₴</span>
@@ -160,20 +160,20 @@ function CatalogProductCard({
         <div className="mt-7 border-t border-[#421e12]/12 pt-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span className="block text-[13px] tracking-[0.16em] uppercase text-[#5c3322]">
-                ВАРТІСТЬ
+              <span className="block text-[13px] tracking-[0.01em] text-[#5c3322]">
+                Вартість
               </span>
               <span className="text-3xl tabular-nums text-[#421e12]">
                 {activeVariant.price * qty} ₴
               </span>
             </div>
 
-            <div className="flex items-center rounded-full border border-[#421e12]/20 bg-[#f7efe6] px-2 py-1">
+            <div className="flex items-center rounded-[10px] border border-[#421e12]/20 bg-[#f7efe6] px-2 py-1">
               <button
                 type="button"
                 aria-label="Зменшити кількість"
                 onClick={() => setQty((q) => Math.max(1, q - 1))}
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-base text-[#421e12] transition-colors hover:bg-[#421e12]/10"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] text-base text-[#421e12] transition-colors hover:bg-[#421e12]/10"
               >
                 −
               </button>
@@ -182,7 +182,7 @@ function CatalogProductCard({
                 type="button"
                 aria-label="Збільшити кількість"
                 onClick={() => setQty((q) => Math.min(20, q + 1))}
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-base text-[#421e12] transition-colors hover:bg-[#421e12]/10"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] text-base text-[#421e12] transition-colors hover:bg-[#421e12]/10"
               >
                 +
               </button>
@@ -192,9 +192,9 @@ function CatalogProductCard({
           <button
             type="button"
             onClick={() => onAddToCart(product, activeVariant, qty)}
-            className="mt-4 w-full cursor-pointer rounded-full bg-[#4a2316] px-6 py-4 text-sm tracking-[0.16em] uppercase text-[#fff8f0] shadow-[0_8px_22px_rgba(66,30,18,0.18)] transition-all hover:bg-[#2d130a]"
+            className="mt-4 w-full cursor-pointer rounded-[10px] bg-[#4a2316] px-6 py-4 text-sm tracking-[0.01em] text-[#fff8f0] transition-colors hover:bg-[#2d130a]"
           >
-            ДОДАТИ ДО ЗАМОВЛЕННЯ
+            Додати до замовлення
           </button>
         </div>
       </div>
@@ -318,7 +318,7 @@ export function EditorialSections({
   return (
     <main
       ref={mainRef}
-      className="editorial-grain relative z-20 border-t border-[#421e12]/20 bg-[#f8efe5] text-[#421e12]"
+      className="relative z-20 border-t border-[#421e12]/20 bg-[#f8efe5] text-[#421e12]"
     >
       {/* Subtle top blend from hero warm peach into uncoated botanical paper */}
       <div
@@ -336,8 +336,8 @@ export function EditorialSections({
         <div className="reveal-block border-y-[3px] border-double border-[#421e12]/35 py-6 md:py-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <p className="text-sm tracking-[0.12em] uppercase text-[#8c520c]">
-                КАТАЛОГ МАЙСТЕРНІ
+              <p className="text-sm tracking-[0.01em] text-[#8c520c]">
+                Каталог майстерні
               </p>
               <h2 className="mt-2 text-[clamp(2.5rem,6.8vw,5.75rem)] leading-[0.95] tracking-[-0.015em] text-balance text-[#421e12]">
                 Свіжий віджим цієї партії
@@ -346,9 +346,9 @@ export function EditorialSections({
             <button
               type="button"
               onClick={onOpenOrder}
-              className="self-start cursor-pointer border border-[#421e12]/55 bg-transparent px-6 py-3.5 text-sm tracking-[0.12em] uppercase text-[#421e12] transition-colors hover:border-[#8c520c] hover:bg-[#421e12] hover:text-[#fff8f0] md:self-end"
+              className="self-start cursor-pointer rounded-[10px] border border-[#421e12]/55 bg-transparent px-6 py-4 text-sm tracking-[0.01em] text-[#421e12] transition-colors hover:border-[#8c520c] hover:bg-[#421e12] hover:text-[#fff8f0] md:self-end"
             >
-              ВІДКРИТИ КОШИК
+              Відкрити кошик
             </button>
           </div>
         </div>
@@ -379,8 +379,8 @@ export function EditorialSections({
           <div className="grid grid-cols-1 gap-y-10 lg:grid-cols-12 lg:gap-x-10">
             {/* Left 1/3 column */}
             <div className="reveal-block lg:col-span-4">
-              <p className="text-sm tracking-[0.12em] uppercase text-[#8c520c]">
-                ЗАМОВЛЕННЯ І ДОСТАВКА
+              <p className="text-sm tracking-[0.01em] text-[#8c520c]">
+                Замовлення і доставка
               </p>
               <h2
                 id="delivery-heading"
@@ -399,10 +399,10 @@ export function EditorialSections({
               <dl>
                 <div className="pb-6">
                   <span aria-hidden="true" className="draw-line draw-line--gold mb-5" />
-                  <dt className="text-sm tracking-[0.12em] uppercase text-[#8c520c]">
-                    НОВА ПОШТА ПО УКРАЇНІ
+                  <dt className="text-sm tracking-[0.01em] text-[#8c520c]">
+                    Нова Пошта по Україні
                   </dt>
-                  <dd className="mt-1.5 text-xl leading-[1.5] text-[#421e12]">
+                  <dd className="mt-2 text-xl leading-[1.5] text-[#421e12]">
                     Відправляємо свіжовідтиснуту олію щодня з понеділка по суботу у термозахисному
                     пакуванні.
                   </dd>
@@ -410,21 +410,13 @@ export function EditorialSections({
 
                 <div className="pb-6">
                   <span aria-hidden="true" className="draw-line mb-5" />
-                  <dt className="text-sm tracking-[0.12em] uppercase text-[#8c520c]">
-                    БЕЗКОШТОВНА ДОСТАВКА
+                  <dt className="text-sm tracking-[0.01em] text-[#8c520c]">
+                    Безкоштовна доставка
                   </dt>
-                  <dd className="mt-1.5 flex flex-wrap items-baseline justify-between gap-2 text-xl leading-[1.5] text-[#421e12]">
+                  <dd className="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-xl leading-[1.5] text-[#421e12]">
                     <span>При замовленні від</span>
                     <span className="text-3xl text-[#8c520c] tabular-nums">1 500 ₴</span>
                   </dd>
-                </div>
-
-                <div className="pb-6">
-                  <span aria-hidden="true" className="draw-line mb-5" />
-                  <dt className="text-sm tracking-[0.12em] uppercase text-[#8c520c]">
-                    УМОВИ ОПЛАТИ
-                  </dt>
-                  <dd className="mt-1.5 text-lg leading-[1.5] text-[#5c3322]">[додати]</dd>
                 </div>
                 <span aria-hidden="true" className="draw-line" />
               </dl>
@@ -433,9 +425,9 @@ export function EditorialSections({
                 <button
                   type="button"
                   onClick={onOpenOrder}
-                  className="cursor-pointer border border-[#421e12] bg-[#421e12] px-7 py-4 text-sm tracking-[0.12em] uppercase text-[#fff8f0] transition-colors hover:border-[#8c520c] hover:bg-[#2b1209] hover:text-[#f5cf8b]"
+                  className="cursor-pointer rounded-[10px] border border-[#421e12] bg-[#421e12] px-7 py-4 text-sm tracking-[0.01em] text-[#fff8f0] transition-colors hover:border-[#8c520c] hover:bg-[#2b1209] hover:text-[#f5cf8b]"
                 >
-                  ОФОРМИТИ ЗАМОВЛЕННЯ
+                  Оформити замовлення
                 </button>
                 <a
                   href="#catalog"
@@ -443,9 +435,9 @@ export function EditorialSections({
                     e.preventDefault();
                     onNavigateSection('catalog');
                   }}
-                  className="inline-flex cursor-pointer items-center justify-center border border-[#421e12]/55 px-6 py-4 text-sm tracking-[0.12em] uppercase text-[#421e12] transition-colors hover:border-[#8c520c] hover:text-[#8c520c]"
+                  className="inline-flex cursor-pointer items-center justify-center rounded-[10px] border border-[#421e12]/55 px-6 py-4 text-sm tracking-[0.01em] text-[#421e12] transition-colors hover:border-[#8c520c] hover:text-[#8c520c]"
                 >
-                  ПЕРЕЙТИ ДО КАТАЛОГУ
+                  Перейти до каталогу
                 </a>
               </div>
             </div>
@@ -461,7 +453,7 @@ export function EditorialSections({
       >
         <div className="mx-auto max-w-6xl px-4 min-[400px]:px-5 sm:px-8 lg:px-12">
           <div className="reveal-block border-l-2 border-[#8c520c] pl-5 sm:pl-8 lg:ml-[8.333%]">
-            <p className="text-sm tracking-[0.12em] uppercase text-[#8c520c]">ЗБЕРІГАННЯ</p>
+            <p className="text-sm tracking-[0.01em] text-[#8c520c]">Зберігання</p>
             <div className="mt-3 grid grid-cols-1 items-start gap-8 lg:grid-cols-11">
               <div className="lg:col-span-4">
                 <h2
@@ -478,14 +470,14 @@ export function EditorialSections({
               <div className="border-t border-[#421e12]/30 pt-4 lg:col-span-4">
                 <span
                   aria-hidden="true"
-                  className="outline-numeral block text-[clamp(3.25rem,6.2vw,5rem)] leading-[0.9] tabular-nums select-none"
+                  className="block text-[#8c520c] text-[clamp(3.25rem,6.2vw,5rem)] leading-[0.9] tabular-nums select-none"
                 >
                   +2…+6°
                 </span>
-                <p className="mt-3 text-sm tracking-[0.12em] uppercase text-[#8c520c]">
-                  ПІСЛЯ ВІДКРИТТЯ
+                <p className="mt-3 text-sm tracking-[0.01em] text-[#8c520c]">
+                  Після відкриття
                 </p>
-                <p className="mt-1.5 text-lg leading-[1.55] text-[#421e12]">
+                <p className="mt-2 text-lg leading-[1.55] text-[#421e12]">
                   Після відкриття зберігайте у холодильнику (+2 °C…+6 °C).
                 </p>
               </div>
@@ -493,14 +485,14 @@ export function EditorialSections({
               <div className="border-t border-[#421e12]/30 pt-4 lg:col-span-3 lg:mt-10">
                 <span
                   aria-hidden="true"
-                  className="outline-numeral block text-[clamp(3.25rem,6.2vw,5rem)] leading-[0.9] tabular-nums select-none"
+                  className="block text-[#8c520c] text-[clamp(3.25rem,6.2vw,5rem)] leading-[0.9] tabular-nums select-none"
                 >
-                  3 МІС.
+                  3 міс.
                 </span>
-                <p className="mt-3 text-sm tracking-[0.12em] uppercase text-[#8c520c]">
-                  ТЕРМІН ВЖИВАННЯ
+                <p className="mt-3 text-sm tracking-[0.01em] text-[#8c520c]">
+                  Термін вживання
                 </p>
-                <p className="mt-1.5 text-lg leading-[1.55] text-[#421e12]">
+                <p className="mt-2 text-lg leading-[1.55] text-[#421e12]">
                   Використайте протягом 3 місяців.
                 </p>
               </div>
@@ -541,34 +533,10 @@ export function EditorialSections({
         </div>
       </section>
 
-      {/* Smooth Dusk Gradient & Botanical Horizon Wave Transition into Dark Espresso Footer */}
-      <div
-        aria-hidden="true"
-        className="editorial-grain relative z-10 h-40 w-full overflow-hidden bg-[linear-gradient(180deg,#efe0ce_0%,#dfbe9f_26%,#a9724e_56%,#542a18_82%,#230e07_100%)] sm:h-52 md:h-64"
-      >
-        <svg
-          viewBox="0 0 1440 160"
-          preserveAspectRatio="none"
-          className="absolute inset-x-0 bottom-0 z-10 block h-24 w-full sm:h-32 md:h-40"
-        >
-          <path
-            d="M0,96 C320,142 620,38 980,74 C1190,95 1330,118 1440,88 L1440,160 L0,160 Z"
-            fill="#230e07"
-          />
-          <path
-            d="M0,96 C320,142 620,38 980,74 C1190,95 1330,118 1440,88"
-            fill="none"
-            stroke="rgba(220, 160, 68, 0.48)"
-            strokeWidth="1.25"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-      </div>
-
       {/* #contacts & Editorial Footer Colophon */}
       <footer
         id="contacts"
-        className="editorial-grain relative z-10 bg-[#230e07] pt-10 pb-16 text-[#f8efe5] md:pt-14 md:pb-24"
+        className="relative z-10 bg-[#230e07] pt-16 pb-16 text-[#f8efe5] md:pt-20 md:pb-24"
       >
         <div className="relative z-10 mx-auto max-w-6xl px-4 min-[400px]:px-5 sm:px-8 lg:px-12">
           <span aria-hidden="true" className="draw-line draw-line--dark" />
@@ -576,7 +544,7 @@ export function EditorialSections({
           <div className="mt-10 grid grid-cols-1 gap-y-12 lg:mt-14 lg:grid-cols-12 lg:gap-x-10">
             {/* Left 1/3 editorial masthead */}
             <div className="reveal-block lg:col-span-4">
-              <p className="text-sm tracking-[0.12em] uppercase text-[#dca044]">КОНТАКТИ</p>
+              <p className="text-sm tracking-[0.01em] text-[#dca044]">Контакти</p>
               <h2 className="mt-2 text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.96] tracking-[-0.015em] text-[#fff8f0]">
                 Llineom Oil
               </h2>
@@ -587,9 +555,9 @@ export function EditorialSections({
               <button
                 type="button"
                 onClick={onOpenOrder}
-                className="mt-7 cursor-pointer border border-[#dca044]/75 bg-transparent px-6 py-3.5 text-sm tracking-[0.12em] uppercase text-[#fff8f0] transition-colors hover:bg-[#dca044] hover:text-[#230e07]"
+                className="mt-7 cursor-pointer rounded-[10px] border border-[#dca044]/75 bg-transparent px-6 py-4 text-sm tracking-[0.01em] text-[#fff8f0] transition-colors hover:bg-[#dca044] hover:text-[#230e07]"
               >
-                ВІДКРИТИ КОШИК
+                Відкрити кошик
               </button>
             </div>
 
@@ -597,43 +565,43 @@ export function EditorialSections({
             <div className="reveal-block lg:col-span-7 lg:col-start-6">
               <dl className="divide-y divide-[#f8efe5]/18 border-y border-[#f8efe5]/18">
                 <div className="flex flex-col justify-between gap-1 py-4 sm:flex-row sm:items-baseline">
-                  <dt className="text-sm tracking-[0.12em] uppercase text-[#dca044]">ТЕЛЕФОН</dt>
+                  <dt className="text-sm tracking-[0.01em] text-[#dca044]">Телефон</dt>
                   <dd className="text-xl text-[#fff8f0]">
                     <a
-                      href="tel:+380670000000"
+                      href="tel:+380986732562"
                       className="transition-colors hover:text-[#dca044] hover:underline"
                     >
-                      +38 (067) 000-00-00
+                      +38 (098) 673-25-62
                     </a>
                   </dd>
                 </div>
 
                 <div className="flex flex-col justify-between gap-1 py-4 sm:flex-row sm:items-baseline">
-                  <dt className="text-sm tracking-[0.12em] uppercase text-[#dca044]">
-                    ЕЛЕКТРОННА ПОШТА
+                  <dt className="text-sm tracking-[0.01em] text-[#dca044]">
+                    Електронна пошта
                   </dt>
                   <dd className="text-xl text-[#fff8f0]">
                     <a
-                      href="mailto:hello@llineom.oil"
+                      href="mailto:svtm1234567@gmail.com"
                       className="transition-colors hover:text-[#dca044] hover:underline"
                     >
-                      hello@llineom.oil
+                      svtm1234567@gmail.com
                     </a>
                   </dd>
                 </div>
 
                 <div className="flex flex-col justify-between gap-2 py-4 sm:flex-row sm:items-baseline">
-                  <dt className="text-sm tracking-[0.12em] uppercase text-[#dca044]">
-                    СОЦМЕРЕЖІ ТА ЗВ’ЯЗОК
+                  <dt className="text-sm tracking-[0.01em] text-[#dca044]">
+                    Соцмережі та зв’язок
                   </dt>
-                  <dd className="flex flex-wrap gap-6 text-sm tracking-[0.12em] uppercase text-[#fff8f0]">
+                  <dd className="flex flex-wrap gap-6 text-sm tracking-[0.01em] text-[#fff8f0]">
                     <a
                       href="https://t.me"
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 underline-offset-4 transition-colors hover:text-[#dca044] hover:underline"
+                      className="inline-flex items-center gap-2 underline-offset-4 transition-colors hover:text-[#dca044] hover:underline"
                     >
-                      <span>TELEGRAM</span>
+                      <span>Telegram</span>
                       <svg
                         aria-hidden="true"
                         viewBox="0 0 10 10"
@@ -648,9 +616,9 @@ export function EditorialSections({
                       href="https://instagram.com"
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 underline-offset-4 transition-colors hover:text-[#dca044] hover:underline"
+                      className="inline-flex items-center gap-2 underline-offset-4 transition-colors hover:text-[#dca044] hover:underline"
                     >
-                      <span>INSTAGRAM</span>
+                      <span>Instagram</span>
                       <svg
                         aria-hidden="true"
                         viewBox="0 0 10 10"
@@ -663,28 +631,15 @@ export function EditorialSections({
                     </a>
                   </dd>
                 </div>
-
-                <div className="flex flex-col justify-between gap-1 py-4 sm:flex-row sm:items-baseline">
-                  <dt className="text-sm tracking-[0.12em] uppercase text-[#dca044]">
-                    ГОДИНИ ЗВ’ЯЗКУ
-                  </dt>
-                  <dd className="text-lg text-[#dcc8b8]">[додати]</dd>
-                </div>
               </dl>
             </div>
           </div>
 
           {/* Monumental etched journal masthead & bottom colophon */}
           <div className="mt-16 border-t-[3px] border-double border-[#f8efe5]/20 pt-8 md:mt-24">
-            <p
-              aria-hidden="true"
-              className="outline-numeral--dark block text-center text-[clamp(2.6rem,11.5vw,8.5rem)] leading-[0.88] tracking-[0.04em] uppercase select-none"
-            >
-              LLINEOM OIL
-            </p>
 
-            <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-[#f8efe5]/15 pt-6 text-sm tracking-[0.12em] uppercase text-[#dcc8b8] md:flex-row md:items-center">
-              <span>© {new Date().getFullYear()} LLINEOM OIL · КРАФТОВА ЛЛЯНА ОЛІЯ</span>
+            <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-[#f8efe5]/15 pt-6 text-sm tracking-[0.01em] text-[#dcc8b8] md:flex-row md:items-center">
+              <span>© {new Date().getFullYear()} Llineom Oil · Крафтова лляна олія</span>
 
               <nav aria-label="Навігація у футері" className="flex flex-wrap gap-x-6 gap-y-2">
                 <a
@@ -695,7 +650,7 @@ export function EditorialSections({
                   }}
                   className="transition-colors hover:text-[#dca044]"
                 >
-                  ВИРОБНИЦТВО
+                  Виробництво
                 </a>
                 <a
                   href="#catalog"
@@ -705,11 +660,11 @@ export function EditorialSections({
                   }}
                   className="transition-colors hover:text-[#dca044]"
                 >
-                  КАТАЛОГ
+                  Каталог
                 </a>
               </nav>
 
-              <span>ЗРОБЛЕНО В УКРАЇНІ</span>
+              <span>Зроблено в Україні</span>
             </div>
           </div>
         </div>

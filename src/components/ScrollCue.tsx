@@ -14,9 +14,9 @@ export function ScrollCue({ cueInnerRef, onOrder }: ScrollCueProps) {
     <div id="scrollCue">
       <div id="scrollCueInner" ref={cueInnerRef}>
         <button id="heroOrder" type="button" onClick={onOrder}>
-          ЗАМОВИТИ · ВІД {MIN_OIL_PRICE} ₴
+          Замовити · від {MIN_OIL_PRICE} ₴
         </button>
-        <span>ГОРТАЙТЕ ВНИЗ</span>
+        <span>Гортайте вниз</span>
         <i />
       </div>
     </div>

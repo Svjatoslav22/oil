@@ -123,21 +123,21 @@ export function OrderDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#230e07]/55 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-[#230e07]/55"
       role="dialog"
       aria-modal="true"
       aria-label="Оформлення замовлення"
       onClick={handleResetAndClose}
     >
       <div
-        className="editorial-grain flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto border-l border-[#421e12]/35 bg-[#f8efe5] p-5 text-[#421e12] sm:p-8"
+        className="flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto border-l border-[#421e12]/35 bg-[#f8efe5] p-5 text-[#421e12] sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative z-10">
           <div className="flex items-center justify-between border-b-[3px] border-double border-[#421e12]/35 pb-5">
             <div>
-              <p className="text-sm tracking-[0.12em] uppercase text-[#8c520c]">
-                LLINEOM OIL · ФОРМУЛЯР
+              <p className="text-sm tracking-[0.01em] text-[#8c520c]">
+                Llineom Oil · формуляр
               </p>
               <h2 className="mt-1 text-3xl sm:text-4xl">Ваше замовлення</h2>
             </div>
@@ -145,7 +145,7 @@ export function OrderDrawer({
               type="button"
               aria-label="Закрити"
               onClick={handleResetAndClose}
-              className="flex h-11 w-11 cursor-pointer items-center justify-center border border-[#421e12]/55 text-2xl text-[#421e12] transition-colors hover:border-[#8c520c] hover:text-[#8c520c]"
+              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-[10px] border border-[#421e12]/55 text-2xl text-[#421e12] transition-colors hover:border-[#8c520c] hover:text-[#8c520c]"
             >
               ×
             </button>
@@ -153,7 +153,7 @@ export function OrderDrawer({
 
           {submittedOrder ? (
             <div className="apothecary-frame mt-8 p-6 text-center sm:p-8">
-              <p className="text-sm tracking-[0.12em] uppercase text-[#8c520c]">
+              <p className="text-sm tracking-[0.01em] text-[#8c520c]">
                 ЗАМОВЛЕННЯ ПРИЙНЯТО · {submittedOrder.orderNumber}
               </p>
               <h3 className="mt-3 text-3xl">Дякуємо, {submittedOrder.customerName}!</h3>
@@ -165,9 +165,9 @@ export function OrderDrawer({
               <button
                 type="button"
                 onClick={handleResetAndClose}
-                className="mt-7 w-full cursor-pointer border border-[#421e12] bg-[#421e12] px-6 py-4 text-sm tracking-[0.12em] uppercase text-[#fff8f0] transition-colors hover:border-[#8c520c] hover:bg-[#2b1209]"
+                className="mt-7 w-full cursor-pointer rounded-[10px] border border-[#421e12] bg-[#421e12] px-6 py-4 text-sm tracking-[0.01em] text-[#fff8f0] transition-colors hover:border-[#8c520c] hover:bg-[#2b1209]"
               >
-                ПОВЕРНУТИСЯ НА САЙТ
+                Повернутися на сайт
               </button>
             </div>
           ) : items.length === 0 ? (
@@ -179,7 +179,7 @@ export function OrderDrawer({
               <button
                 type="button"
                 onClick={onQuickAddDefault}
-                className="mt-5 cursor-pointer border border-[#421e12] bg-[#421e12] px-6 py-3.5 text-sm tracking-[0.12em] uppercase text-[#fff8f0] transition-colors hover:border-[#8c520c] hover:bg-[#2b1209]"
+                className="mt-5 cursor-pointer rounded-[10px] border border-[#421e12] bg-[#421e12] px-6 py-4 text-sm tracking-[0.01em] text-[#fff8f0] transition-colors hover:border-[#8c520c] hover:bg-[#2b1209]"
               >
                 + {defaultProduct.name} ({defaultProduct.variants[0].label}) ·{' '}
                 {defaultProduct.variants[0].price} ₴
@@ -195,13 +195,13 @@ export function OrderDrawer({
                   >
                     <div>
                       <p className="text-xl leading-snug text-[#421e12]">{item.name}</p>
-                      <p className="text-sm tracking-[0.12em] uppercase text-[#5c3322] tabular-nums">
+                      <p className="text-sm tracking-[0.01em] text-[#5c3322] tabular-nums">
                         {item.variantLabel} · {item.price} ₴
                       </p>
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <div className="inline-flex items-center border border-[#421e12]/55 bg-[#f3e5d5]">
+                      <div className="inline-flex items-center rounded-[10px] border border-[#421e12]/55 bg-[#f3e5d5]">
                         <button
                           type="button"
                           aria-label="Зменшити"
@@ -210,7 +210,7 @@ export function OrderDrawer({
                         >
                           −
                         </button>
-                        <span className="min-w-7 border-x border-[#421e12]/20 px-1.5 text-center text-sm text-[#421e12] tabular-nums">
+                        <span className="min-w-7 border-x border-[#421e12]/20 px-2 text-center text-sm text-[#421e12] tabular-nums">
                           {item.quantity}
                         </span>
                         <button
@@ -241,15 +241,15 @@ export function OrderDrawer({
               </ul>
 
               <div className="mt-4 flex items-baseline justify-between border-t-[3px] border-double border-[#421e12]/35 pt-4">
-                <span className="text-sm tracking-[0.12em] uppercase text-[#5c3322]">
-                  РАЗОМ ДО СПЛАТИ
+                <span className="text-sm tracking-[0.01em] text-[#5c3322]">
+                  Разом до сплати
                 </span>
                 <span className="text-3xl text-[#8c520c] tabular-nums">{total} ₴</span>
               </div>
 
               <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-sm tracking-[0.12em] uppercase text-[#5c3322]">
+                  <label className="mb-2 block text-sm tracking-[0.01em] text-[#5c3322]">
                     ІМ’Я ТА ПРІЗВИЩЕ *
                   </label>
                   <input
@@ -258,7 +258,7 @@ export function OrderDrawer({
                     aria-invalid={Boolean(errors.name)}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Олена Коваленко"
-                    className="w-full border border-[#421e12]/55 bg-[#fff8f0] px-4 py-3 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
+                    className="w-full rounded-[10px] border border-[#421e12]/55 bg-[#fff8f0] px-4 py-3 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
                   />
                   {errors.name && (
                     <p role="alert" className="mt-1 text-sm text-[#9e2a12]">
@@ -268,7 +268,7 @@ export function OrderDrawer({
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-sm tracking-[0.12em] uppercase text-[#5c3322]">
+                  <label className="mb-2 block text-sm tracking-[0.01em] text-[#5c3322]">
                     ТЕЛЕФОН *
                   </label>
                   <input
@@ -277,7 +277,7 @@ export function OrderDrawer({
                     aria-invalid={Boolean(errors.phone)}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+380 67 123 45 67"
-                    className="w-full border border-[#421e12]/55 bg-[#fff8f0] px-4 py-3 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
+                    className="w-full rounded-[10px] border border-[#421e12]/55 bg-[#fff8f0] px-4 py-3 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
                   />
                   {errors.phone && (
                     <p role="alert" className="mt-1 text-sm text-[#9e2a12]">
@@ -287,7 +287,7 @@ export function OrderDrawer({
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-sm tracking-[0.12em] uppercase text-[#5c3322]">
+                  <label className="mb-2 block text-sm tracking-[0.01em] text-[#5c3322]">
                     МІСТО *
                   </label>
                   <input
@@ -296,7 +296,7 @@ export function OrderDrawer({
                     aria-invalid={Boolean(errors.city)}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="Київ"
-                    className="w-full border border-[#421e12]/55 bg-[#fff8f0] px-4 py-3 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
+                    className="w-full rounded-[10px] border border-[#421e12]/55 bg-[#fff8f0] px-4 py-3 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
                   />
                   {errors.city && (
                     <p role="alert" className="mt-1 text-sm text-[#9e2a12]">
@@ -306,15 +306,15 @@ export function OrderDrawer({
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-sm tracking-[0.12em] uppercase text-[#5c3322]">
-                    КОМЕНТАР ДО ЗАМОВЛЕННЯ
+                  <label className="mb-2 block text-sm tracking-[0.01em] text-[#5c3322]">
+                    Коментар до замовлення
                   </label>
                   <textarea
                     rows={2}
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     placeholder="Побажання щодо відправки чи дзвінка"
-                    className="w-full resize-none border border-[#421e12]/55 bg-[#fff8f0] px-4 py-2.5 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
+                    className="w-full resize-none rounded-[10px] border border-[#421e12]/55 bg-[#fff8f0] px-4 py-3 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
                   />
                 </div>
 
@@ -327,9 +327,9 @@ export function OrderDrawer({
                 <button
                   type="submit"
                   disabled={sending}
-                  className="mt-2 w-full cursor-pointer disabled:cursor-wait disabled:opacity-60 border border-[#421e12] bg-[#421e12] px-6 py-4 text-sm tracking-[0.12em] uppercase text-[#fff8f0] transition-colors hover:border-[#8c520c] hover:bg-[#2b1209] hover:text-[#f5cf8b]"
+                  className="mt-2 w-full cursor-pointer disabled:cursor-wait disabled:opacity-60 rounded-[10px] border border-[#421e12] bg-[#421e12] px-6 py-4 text-sm tracking-[0.01em] text-[#fff8f0] transition-colors hover:border-[#8c520c] hover:bg-[#2b1209] hover:text-[#f5cf8b]"
                 >
-                  {sending ? 'НАДСИЛАЄМО…' : `ПІДТВЕРДИТИ ЗАМОВЛЕННЯ · ${total} ₴`}
+                  {sending ? 'Надсилаємо…' : `Підтвердити замовлення · ${total} ₴`}
                 </button>
               </form>
             </>

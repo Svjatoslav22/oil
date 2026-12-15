@@ -150,7 +150,7 @@ export function ProductionRibbon() {
     >
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-end justify-between gap-4 px-5 sm:px-8 lg:px-12">
         <div>
-          <p className="text-sm tracking-[0.12em] uppercase text-[#dca044]">ВИРОБНИЦТВО · 01—06</p>
+          <p className="text-sm tracking-[0.01em] text-[#dca044]">Виробництво · 01—06</p>
           <h2
             id="production-heading"
             className="mt-2 text-[clamp(2rem,4.4vw,3.5rem)] leading-[1] text-balance"
@@ -161,9 +161,9 @@ export function ProductionRibbon() {
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
-          className="min-h-11 cursor-pointer rounded-full border border-[#fff8f0]/35 px-5 text-sm tracking-[0.12em] uppercase transition-colors hover:border-[#dca044] hover:text-[#dca044]"
+          className="min-h-11 cursor-pointer rounded-[10px] border border-[#fff8f0]/35 px-5 text-sm tracking-[0.01em] transition-colors hover:border-[#dca044] hover:text-[#dca044]"
         >
-          {paused ? 'ЗАПУСТИТИ' : 'ПАУЗА'}
+          {paused ? 'Запустити' : 'Пауза'}
         </button>
       </div>
 
@@ -192,7 +192,7 @@ export function ProductionRibbon() {
                   className="mr-4 w-[min(72vw,300px)] shrink-0 sm:mr-6 md:w-[clamp(210px,30vh,330px)]"
                 >
                   <div
-                    className={`overflow-hidden rounded-[22px] bg-[#421e12] ${
+                    className={`overflow-hidden rounded-[16px] bg-[#421e12] ${
                       frame.tall ? 'h-[clamp(300px,50vh,500px)]' : 'h-[clamp(260px,43vh,430px)]'
                     }`}
                   >

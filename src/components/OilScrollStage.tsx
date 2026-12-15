@@ -10,12 +10,12 @@ interface OilScrollStageProps {
 }
 
 const INGREDIENT_LABELS: Record<IngredientName, string> = {
-  gold: 'ЗОЛОТИЙ ЛЬОН',
-  dark: 'ТЕМНИЙ ЛЬОН',
-  ground: 'МЕЛЕНИЙ ЛЬОН',
-  flower: 'КВІТКА ЛЬОНУ',
-  cake: 'МАКУХА',
-  omega: 'ОМЕГА-3',
+  gold: 'Золотий льон',
+  dark: 'Темний льон',
+  ground: 'Мелений льон',
+  flower: 'Квітка льону',
+  cake: 'Макуха',
+  omega: 'Омега-3',
 };
 
 export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps) {
@@ -41,7 +41,7 @@ export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps)
         </div>
         <div id="ctaBlock" ref={registerLayer('ctaBlock')}>
           <span id="ctaSub" ref={ctaSubRef}>
-            КРАФТОВА ЛЛЯНА ОЛІЯ · ГАРЯЧИЙ ВІДЖИМ
+            Крафтова лляна олія · гарячий віджим
           </span>
           <a
             href="#order"
@@ -51,7 +51,7 @@ export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps)
               onOpenOrder();
             }}
           >
-            ЗАМОВИТИ ОЛІЮ
+            Замовити олію
           </a>
         </div>
 

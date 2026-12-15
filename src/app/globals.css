@@ -64,14 +64,13 @@ body {
   margin-bottom: 8px;
   padding: 0 30px;
   border: 1px solid #421e12;
-  border-radius: 999px;
+  border-radius: 10px;
   background: #421e12;
   color: #fff9f1;
   font-family: inherit;
   font-size: 16px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.02em;
   white-space: nowrap;
-  box-shadow: 0 8px 24px rgba(45, 20, 8, 0.35);
   transition: background 0.2s ease;
 }
 
@@ -86,9 +85,8 @@ body {
 
 #scrollCueInner span {
   font-size: 13px;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.02em;
   color: #fff9f1;
-  text-transform: uppercase;
   text-shadow: 0 1px 8px rgba(45, 20, 8, 0.55);
   line-height: 1;
 }
@@ -214,8 +212,7 @@ body {
 }
 
 #ctaSub {
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.02em;
   color: var(--ink);
   opacity: 0.92;
   line-height: 1;
@@ -227,20 +224,17 @@ body {
   color: #fff9f1;
   text-decoration: none;
   padding: 14px 38px;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.02em;
   font-family: inherit;
   font-size: 15px;
   line-height: 1;
-  border-radius: 999px;
-  box-shadow: 0 8px 24px rgba(66, 30, 18, 0.22);
-  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  border-radius: 10px;
+  transition: background 0.25s ease, border-color 0.25s ease;
 }
 
 #ctaBlock a:hover {
   background: #2d130a;
   border-color: #2d130a;
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(45, 19, 10, 0.28);
 }
 
 #mark {
@@ -289,8 +283,7 @@ body {
   z-index: 5;
   color: #2c1a11;
   text-shadow: 0 1px 10px rgba(247, 239, 230, 0.75);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.01em;
   line-height: 1;
 }
 
@@ -353,12 +346,10 @@ nav#nav {
   justify-content: space-between;
   align-items: center;
   padding: 8px 10px 8px 24px;
-  background: rgba(247, 239, 230, 0.88);
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  background: #f7efe6;
   border: 1px solid rgba(59, 38, 24, 0.16);
-  border-radius: 9999px;
-  box-shadow: 0 10px 32px rgba(44, 26, 17, 0.12);
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
   opacity: 0;
   transition: opacity 0.6s ease;
   font-family: var(--font-forum), Georgia, serif;
@@ -392,7 +383,7 @@ nav#nav .links {
 nav#nav .links a {
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.02em;
   min-height: 28px;
   opacity: 0.85;
   transition: opacity 0.2s ease;
@@ -411,18 +402,17 @@ nav#nav .nav-actions {
 nav#nav .nav-cta {
   background: #4a2316;
   color: #fff8f0;
-  border-radius: 9999px;
+  border-radius: 10px;
   padding: 10px 22px;
   font-size: 13.5px;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.02em;
   white-space: nowrap;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition: background 0.2s ease;
 }
 
 nav#nav .nav-cta:hover {
   background: #63311f;
-  transform: translateY(-1px);
 }
 
 #menuToggle {
@@ -436,12 +426,10 @@ nav#nav .nav-cta:hover {
   left: 12px;
   right: 12px;
   z-index: 39;
-  background: rgba(247, 239, 230, 0.96);
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  background: #f7efe6;
   border: 1px solid rgba(59, 38, 24, 0.12);
-  border-radius: 24px;
-  box-shadow: 0 16px 36px rgba(44, 26, 17, 0.14);
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
   padding: 10px;
   flex-direction: column;
   font-family: var(--font-forum), Georgia, serif;
@@ -462,10 +450,10 @@ nav#nav .nav-cta:hover {
   padding: 13px 16px;
   font-size: 15px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.02em;
   color: #2c1a11;
   text-decoration: none;
-  border-radius: 14px;
+  border-radius: 8px;
   transition: background 0.2s ease;
 }
 
@@ -487,7 +475,7 @@ nav#nav .nav-cta:hover {
     top: 12px;
     width: calc(100vw - 24px);
     padding: 6px 8px 6px 18px;
-    border-radius: 9999px;
+    border-radius: 18px;
   }
   nav#nav .brand {
     font-size: 16px;
@@ -507,7 +495,7 @@ nav#nav .nav-cta:hover {
     gap: 5px;
     width: 36px;
     height: 36px;
-    border-radius: 9999px;
+    border-radius: 10px;
     border: 1px solid rgba(59, 38, 24, 0.14);
     background: rgba(255, 255, 255, 0.35);
     cursor: pointer;
@@ -554,24 +542,6 @@ footer {
   -webkit-user-select: text;
 }
 
-/* Tactile paper grain overlay (3.5% opacity) */
-.editorial-grain {
-  position: relative;
-  isolation: isolate;
-}
-
-.editorial-grain::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.036;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 180px 180px;
-}
-
 /* Apothecary double-line 1px frame (no heavy shadows, no rounded-24px) */
 .apothecary-frame {
   position: relative;
@@ -585,19 +555,6 @@ footer {
   inset: 5px;
   border: 1px solid rgba(140, 82, 12, 0.3);
   pointer-events: none;
-}
-
-/* Hollow contour display numerals (01-04, storage figures & footer masthead) */
-.outline-numeral {
-  color: transparent;
-  -webkit-text-stroke: 1.25px rgba(140, 82, 12, 0.62);
-  paint-order: stroke fill;
-}
-
-.outline-numeral--dark {
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(220, 160, 68, 0.36);
-  paint-order: stroke fill;
 }
 
 /* Crisp keyboard focus state across editorial sections & order slip */
@@ -693,12 +650,6 @@ footer :focus-visible {
 }
 
 @media (forced-colors: active) {
-  .outline-numeral,
-  .outline-numeral--dark {
-    color: CanvasText;
-    -webkit-text-stroke: 0;
-  }
-
   .draw-line {
     background-color: CanvasText;
   }
