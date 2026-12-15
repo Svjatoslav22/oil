@@ -10,27 +10,6 @@ interface EditorialSectionsProps {
   onNavigateSection: (sectionId: string) => void;
 }
 
-const OIL_PILLARS = [
-  {
-    num: '01',
-    eyebrow: 'ЗОЛОТИЙ ТА ТЕМНИЙ ЛЬОН',
-    title: 'Два сорти в ідеальному балансі',
-    body: 'Золотий льон дарує ніжний вершково-горіховий післясмак, а темний — глибокий аромат і концентровану силу поліненасичених жирних кислот.',
-  },
-  {
-    num: '02',
-    eyebrow: 'ГАРЯЧИЙ ВІДЖИМ ТА АРОМАТ',
-    title: 'Насичений смак і глибокий аромат',
-    body: 'Делікатне прогрівання насіння перед пресуванням розкриває теплий горіховий аромат, дарує олії насичений бурштиновий колір та природну чистоту без рафінації.',
-  },
-  {
-    num: '03',
-    eyebrow: 'ВІДЖИМ ПІД ЗАМОВЛЕННЯ',
-    title: 'На столі за 48 годин після пресу',
-    body: 'Лляна олія не любить складських полиць. Ми тиснемо невеликі партії щодня і розливаємо у темне скло одразу після відстоювання.',
-  },
-];
-
 const FAQ_ITEMS = [
   {
     q: 'Коли віджимають мою олію?',
@@ -53,76 +32,6 @@ const FAQ_ITEMS = [
     a: 'Це пресоване насіння, яке залишається після віджиму. Її додають у смузі, випічку та каші.',
   },
 ];
-
-/** Editorial plate with looping press clip, <=20px parallax, and accessible pause toggle. */
-function PressVideo() {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    const video = ref.current;
-    if (!video) return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => {
-      if (mq.matches) {
-        video.pause();
-        setPaused(true);
-      } else {
-        setPaused(false);
-        video.play().catch(() => {});
-      }
-    };
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
-
-  const togglePlay = () => {
-    const video = ref.current;
-    if (!video) return;
-    if (video.paused) {
-      video.play().catch(() => {});
-      setPaused(false);
-    } else {
-      video.pause();
-      setPaused(true);
-    }
-  };
-
-  return (
-    <figure className="parallax-wrap border border-[#421e12]/30 bg-[#f3e5d5] p-2">
-      <div className="relative aspect-[9/15] w-full overflow-hidden bg-[#421e12]">
-        <video
-          ref={ref}
-          className="parallax-media block h-[calc(100%+24px)] -mt-3 w-full object-cover"
-          src="/media/clips/press.mp4"
-          poster="/media/clips/press.webp"
-          width={720}
-          height={1280}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-label="Відео гарячого віджиму лляної олії на дерев’яному пресі"
-          disablePictureInPicture
-        />
-      </div>
-      <figcaption className="mt-2.5 flex items-center justify-between gap-3 border-t border-[#421e12]/20 pt-2 px-1">
-        <span className="text-sm tracking-[0.12em] uppercase text-[#5c3322]">
-          РИС. 01 · ПРЕС
-        </span>
-        <button
-          type="button"
-          onClick={togglePlay}
-          className="cursor-pointer border border-[#421e12]/55 px-2.5 py-0.5 text-sm tracking-[0.12em] uppercase text-[#421e12] transition-colors hover:border-[#8c520c] hover:text-[#8c520c]"
-        >
-          {paused ? 'ВІДТВОРИТИ' : 'ПАУЗА'}
-        </button>
-      </figcaption>
-    </figure>
-  );
-}
 
 function CatalogProductCard({
   product,
@@ -315,19 +224,31 @@ export function EditorialSections({
     const selector = supportsViewTimeline ? '.reveal-block' : '.reveal-block, .draw-line';
     const nodes = Array.from(root.querySelectorAll<HTMLElement>(selector));
 
+    const revealNode = (el: Element) => {
+      el.classList.add('is-visible');
+      io.unobserve(el);
+    };
+
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            io.unobserve(entry.target);
+          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight) {
+            revealNode(entry.target);
           }
         });
       },
-      { threshold: 0.1 },
+      { threshold: 0, rootMargin: '0px 0px 80px 0px' },
     );
 
-    nodes.forEach((node) => io.observe(node));
+    const vh = window.innerHeight || 0;
+    nodes.forEach((node) => {
+      const rect = node.getBoundingClientRect();
+      if (rect.top <= vh + 80) {
+        node.classList.add('is-visible');
+      } else {
+        io.observe(node);
+      }
+    });
 
     // Fallback <=20px parallax when native CSS view-timeline is unavailable
     let cleanupParallax: (() => void) | undefined;
@@ -404,81 +325,6 @@ export function EditorialSections({
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#ecc8ab]/55 to-transparent"
       />
-
-      {/* #oils — Botanical Journal Spread I */}
-      <section
-        id="oils"
-        className="relative z-10 mx-auto max-w-6xl px-4 pt-24 pb-28 min-[400px]:px-5 sm:px-8 md:pt-32 md:pb-40 lg:px-12"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
-          <p className="text-sm tracking-[0.12em] uppercase text-[#8c520c]">
-            ЖИВА КРАФТОВА ОЛІЯ
-          </p>
-          <p className="text-sm tracking-[0.12em] uppercase text-[#5c3322]">
-            С. ВОЛЯ-БАРАНЕЦЬКА
-          </p>
-        </div>
-        <span aria-hidden="true" className="draw-line draw-line--gold" />
-
-        {/* Display serif heading up to 96px */}
-        <div className="reveal-block mt-10 md:mt-14">
-          <h2 className="max-w-5xl text-[clamp(2.5rem,7.4vw,6rem)] leading-[0.95] tracking-[-0.015em] text-balance text-[#421e12]">
-            Смак стиглого льону, збережений{' '}
-            <em className="italic text-[#8c520c]">без компромісів</em>
-          </h2>
-        </div>
-
-        {/* Asymmetric 1/3 + 2/3 editorial grid with right-bleeding media plate */}
-        <div className="mt-12 grid grid-cols-1 gap-y-12 lg:mt-16 lg:grid-cols-12 lg:gap-x-10">
-          {/* Left 1/3 column: shifted editorial lead & family colophon */}
-          <div className="reveal-block lg:col-span-4 lg:pr-4">
-            <p className="text-xl leading-[1.6] text-[#421e12]">
-              Ми створюємо Llineom Oil для тих, хто цінує чистий склад і справжню свіжість. Жодних
-              консервантів, освітлення чи дезодорації — лише добірне зерно, тиск і час.
-            </p>
-            <div className="mt-8 border-l-2 border-[#8c520c] pl-4">
-              <p className="text-sm tracking-[0.12em] uppercase text-[#8c520c]">ПОХОДЖЕННЯ</p>
-              <p className="mt-1.5 text-lg italic leading-snug text-[#5c3322]">
-                Виготовлено родиною Тимців у селі Воля-Баранецька
-              </p>
-            </div>
-          </div>
-
-          {/* Right 2/3: asymmetric ledger + bleeding vertical video plate */}
-          <div className="grid grid-cols-1 items-start gap-10 md:grid-cols-[minmax(0,1fr)_268px] lg:col-span-8 lg:grid-cols-[minmax(0,1fr)_288px] lg:gap-x-10">
-            <ol className="order-2 md:order-1">
-              {OIL_PILLARS.map((item) => (
-                <li key={item.num} className="reveal-block pb-8 pt-6 first:pt-0">
-                  <span aria-hidden="true" className="draw-line mb-6" />
-                  <div className="grid grid-cols-[2.75rem_minmax(0,1fr)] items-baseline gap-x-4">
-                    <span
-                      aria-hidden="true"
-                      className="text-2xl leading-none text-[#8c520c] tabular-nums"
-                    >
-                      {item.num}
-                    </span>
-                    <div>
-                      <span className="block text-sm tracking-[0.12em] uppercase text-[#8c520c]">
-                        {item.eyebrow}
-                      </span>
-                      <h3 className="mt-2 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.12] text-[#421e12]">
-                        {item.title}
-                      </h3>
-                      <p className="mt-2.5 text-lg leading-[1.6] text-[#5c3322]">{item.body}</p>
-                    </div>
-                  </div>
-                </li>
-              ))}
-              <span aria-hidden="true" className="draw-line" />
-            </ol>
-
-            {/* Video plate breaking out past the right grid margin on large viewports */}
-            <div className="reveal-block order-1 mx-auto w-full max-w-[300px] md:order-2 md:mx-0 md:max-w-none lg:-mt-6 lg:-mr-8 xl:-mr-14">
-              <PressVideo />
-            </div>
-          </div>
-        </div>
-      </section>
 
       <ProductionRibbon />
 
@@ -841,16 +687,6 @@ export function EditorialSections({
               <span>© {new Date().getFullYear()} LLINEOM OIL · КРАФТОВА ЛЛЯНА ОЛІЯ</span>
 
               <nav aria-label="Навігація у футері" className="flex flex-wrap gap-x-6 gap-y-2">
-                <a
-                  href="#oils"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigateSection('oils');
-                  }}
-                  className="transition-colors hover:text-[#dca044]"
-                >
-                  ОЛІЇ
-                </a>
                 <a
                   href="#production"
                   onClick={(e) => {
