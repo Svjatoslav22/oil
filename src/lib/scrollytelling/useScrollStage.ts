@@ -301,6 +301,7 @@ export function useScrollStage(): ScrollStageController {
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector('[role="dialog"]')) return;
       const targetTag = (e.target as HTMLElement | null)?.tagName;
       if (targetTag && ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(targetTag)) return;
 

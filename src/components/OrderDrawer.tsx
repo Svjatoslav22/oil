@@ -44,11 +44,20 @@ export function OrderDrawer({
 
   useEffect(() => {
     if (!open) return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [open, onClose]);
 
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -123,6 +132,7 @@ export function OrderDrawer({
 
   return (
     <div
+      data-lenis-prevent
       className="fixed inset-0 z-50 flex justify-end bg-[#230e07]/55"
       role="dialog"
       aria-modal="true"
@@ -130,7 +140,8 @@ export function OrderDrawer({
       onClick={handleResetAndClose}
     >
       <div
-        className="flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto border-l border-[#421e12]/35 bg-[#f8efe5] p-5 text-[#421e12] sm:p-8"
+        data-lenis-prevent
+        className="flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto overscroll-contain border-l border-[#421e12]/35 bg-[#f8efe5] p-5 text-[#421e12] sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative z-10">
