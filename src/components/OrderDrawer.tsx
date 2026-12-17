@@ -261,14 +261,14 @@ export function OrderDrawer({
               <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-4">
                 <div>
                   <label className="mb-2 block text-sm tracking-[0.01em] text-[#5c3322]">
-                    ІМ’Я ТА ПРІЗВИЩЕ *
+                    Ім’я та прізвище *
                   </label>
                   <input
                     type="text"
                     value={name}
                     aria-invalid={Boolean(errors.name)}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Олена Коваленко"
+                    placeholder="Ваше ім’я та прізвище"
                     className="w-full rounded-[10px] border border-[#421e12]/55 bg-[#fff8f0] px-4 py-3 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
                   />
                   {errors.name && (
@@ -280,7 +280,7 @@ export function OrderDrawer({
 
                 <div>
                   <label className="mb-2 block text-sm tracking-[0.01em] text-[#5c3322]">
-                    ТЕЛЕФОН *
+                    Телефон *
                   </label>
                   <input
                     type="tel"
@@ -299,14 +299,14 @@ export function OrderDrawer({
 
                 <div>
                   <label className="mb-2 block text-sm tracking-[0.01em] text-[#5c3322]">
-                    МІСТО *
+                    Місто *
                   </label>
                   <input
                     type="text"
                     value={city}
                     aria-invalid={Boolean(errors.city)}
                     onChange={(e) => setCity(e.target.value)}
-                    placeholder="Київ"
+                    placeholder="Ваше місто або населений пункт"
                     className="w-full rounded-[10px] border border-[#421e12]/55 bg-[#fff8f0] px-4 py-3 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
                   />
                   {errors.city && (
