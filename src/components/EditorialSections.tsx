@@ -536,12 +536,12 @@ export function EditorialSections({
       {/* #contacts & Editorial Footer Colophon */}
       <footer
         id="contacts"
-        className="relative z-10 bg-[#230e07] pt-16 pb-16 text-[#f8efe5] md:pt-20 md:pb-24"
+        className="relative z-10 scroll-mt-24 bg-[#230e07] pt-28 pb-8 text-[#f8efe5] md:pt-32 md:pb-10"
       >
         <div className="relative z-10 mx-auto max-w-6xl px-4 min-[400px]:px-5 sm:px-8 lg:px-12">
           <span aria-hidden="true" className="draw-line draw-line--dark" />
 
-          <div className="mt-10 grid grid-cols-1 gap-y-12 lg:mt-14 lg:grid-cols-12 lg:gap-x-10">
+          <div className="mt-8 grid grid-cols-1 gap-y-12 lg:mt-12 lg:grid-cols-12 lg:gap-x-10">
             {/* Left 1/3 editorial masthead */}
             <div className="reveal-block lg:col-span-4">
               <p className="text-sm tracking-[0.01em] text-[#dca044]">Контакти</p>
@@ -552,13 +552,6 @@ export function EditorialSections({
                 Крафтова лляна олія гарячого віджиму та свіжа лляна макуха. Виготовлено родиною
                 Тимців у селі Воля-Баранецька.
               </p>
-              <button
-                type="button"
-                onClick={onOpenOrder}
-                className="mt-7 cursor-pointer rounded-[10px] border border-[#dca044]/75 bg-transparent px-6 py-4 text-sm tracking-[0.01em] text-[#fff8f0] transition-colors hover:bg-[#dca044] hover:text-[#230e07]"
-              >
-                Відкрити кошик
-              </button>
             </div>
 
             {/* Right 2/3 contact ledger */}
@@ -635,37 +628,34 @@ export function EditorialSections({
             </div>
           </div>
 
-          {/* Monumental etched journal masthead & bottom colophon */}
-          <div className="mt-16 border-t-[3px] border-double border-[#f8efe5]/20 pt-8 md:mt-24">
+          {/* Bottom colophon */}
+          <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-[#f8efe5]/18 pt-6 text-sm tracking-[0.01em] text-[#dcc8b8] md:mt-20 md:flex-row md:items-center">
+            <span>© {new Date().getFullYear()} Llineom Oil · Крафтова лляна олія</span>
 
-            <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-[#f8efe5]/15 pt-6 text-sm tracking-[0.01em] text-[#dcc8b8] md:flex-row md:items-center">
-              <span>© {new Date().getFullYear()} Llineom Oil · Крафтова лляна олія</span>
+            <nav aria-label="Навігація у футері" className="flex flex-wrap gap-x-6 gap-y-2">
+              <a
+                href="#production"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigateSection('production');
+                }}
+                className="transition-colors hover:text-[#dca044]"
+              >
+                Виробництво
+              </a>
+              <a
+                href="#catalog"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigateSection('catalog');
+                }}
+                className="transition-colors hover:text-[#dca044]"
+              >
+                Каталог
+              </a>
+            </nav>
 
-              <nav aria-label="Навігація у футері" className="flex flex-wrap gap-x-6 gap-y-2">
-                <a
-                  href="#production"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigateSection('production');
-                  }}
-                  className="transition-colors hover:text-[#dca044]"
-                >
-                  Виробництво
-                </a>
-                <a
-                  href="#catalog"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigateSection('catalog');
-                  }}
-                  className="transition-colors hover:text-[#dca044]"
-                >
-                  Каталог
-                </a>
-              </nav>
-
-              <span>Зроблено в Україні</span>
-            </div>
+            <span>Зроблено в Україні</span>
           </div>
         </div>
       </footer>
