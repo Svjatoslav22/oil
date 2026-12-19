@@ -74,5 +74,7 @@ export function formatOrderMessage(order: Order, orderNumber: string): string {
     `Телефон: ${order.phone}`,
     `Місто: ${order.city}`,
     ...(order.comment ? [`Коментар: ${order.comment}`] : []),
+    '',
+    'Статус: Очікує підтвердження',
   ].join('\n');
 }

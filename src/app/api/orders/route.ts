@@ -28,7 +28,18 @@ export async function POST(request: Request) {
     const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text: formatOrderMessage(order, orderNumber) }),
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: formatOrderMessage(order, orderNumber),
+        reply_markup: {
+          inline_keyboard: [
+            [
+              { text: 'Схвалено', callback_data: `approve:${orderNumber}` },
+              { text: 'Відхилено', callback_data: `reject:${orderNumber}` },
+            ],
+          ],
+        },
+      }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) {
