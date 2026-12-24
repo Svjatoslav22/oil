@@ -46,6 +46,14 @@ function CatalogProductCard({
 }) {
   const [selectedVariantId, setSelectedVariantId] = useState(product.variants[0].id);
   const [qty, setQty] = useState(1);
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setImgLoaded(true);
+    }
+  }, [product.image]);
 
   const activeVariant =
     product.variants.find((v) => v.id === selectedVariantId) ?? product.variants[0];
@@ -64,21 +72,28 @@ function CatalogProductCard({
     >
       <div
         className={`relative overflow-hidden rounded-[8px] bg-[#e4b18c]/30 ${
+          imgLoaded ? '' : 'skeleton-shimmer'
+        } ${
           featured ? 'aspect-[4/5] max-h-[540px] w-full md:h-full md:max-h-none' : 'aspect-[4/3] w-full md:h-full'
         }`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
+          ref={imgRef}
           src={product.image}
           alt={product.imageAlt}
           width={product.imageWidth}
           height={product.imageHeight}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover object-center"
+          onLoad={() => setImgLoaded(true)}
+          onError={() => setImgLoaded(true)}
+          className={`relative z-10 h-full w-full object-cover object-center transition-opacity duration-300 ${
+            imgLoaded ? 'opacity-100' : 'opacity-0'
+          }`}
         />
         {activeBadge && (
-          <span className="absolute top-4 left-4 rounded-[6px] bg-[#4a2316] px-4 py-2 text-[13px] tracking-[0.01em] text-[#fff8f0]">
+          <span className="absolute top-4 left-4 z-20 rounded-[6px] bg-[#4a2316] px-4 py-2 text-[13px] tracking-[0.01em] text-[#fff8f0]">
             {activeBadge}
           </span>
         )}

@@ -86,11 +86,19 @@ const FRAMES: Frame[] = [
 ];
 
 function Media({ frame, paused }: { frame: Frame; paused: boolean }) {
-  const ref = useRef<HTMLVideoElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
   const [visible, setVisible] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const el = ref.current;
+    if (!frame.video && imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, [frame.video]);
+
+  useEffect(() => {
+    const el = videoRef.current;
     if (!el) return;
     const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
       threshold: 0.3,
@@ -100,7 +108,7 @@ function Media({ frame, paused }: { frame: Frame; paused: boolean }) {
   }, []);
 
   useEffect(() => {
-    const video = ref.current;
+    const video = videoRef.current;
     if (!video) return;
     if (visible && !paused) video.play().catch(() => {});
     else video.pause();
@@ -108,24 +116,42 @@ function Media({ frame, paused }: { frame: Frame; paused: boolean }) {
 
   if (!frame.video) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={frame.image} alt={frame.alt} loading="lazy" className="h-full w-full object-cover" />
+      <div className={`relative h-full w-full ${loaded ? '' : 'skeleton-shimmer--dark'}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          ref={imgRef}
+          src={frame.image}
+          alt={frame.alt}
+          width={660}
+          height={880}
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          onError={() => setLoaded(true)}
+          className={`relative z-10 h-full w-full object-cover transition-opacity duration-300 ${
+            loaded ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      </div>
     );
   }
 
   return (
-    <video
-      ref={ref}
-      src={frame.video}
-      poster={frame.image}
-      muted
-      loop
-      playsInline
-      preload="none"
-      aria-label={frame.alt}
-      disablePictureInPicture
-      className="h-full w-full object-cover"
-    />
+    <div className="skeleton-shimmer--dark relative h-full w-full">
+      <video
+        ref={videoRef}
+        src={frame.video}
+        poster={frame.image}
+        width={540}
+        height={960}
+        muted
+        loop
+        playsInline
+        preload="none"
+        aria-label={frame.alt}
+        disablePictureInPicture
+        className="relative z-10 h-full w-full object-cover"
+      />
+    </div>
   );
 }
 

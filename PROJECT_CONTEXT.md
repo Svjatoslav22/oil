@@ -1,115 +1,175 @@
 # PROJECT_CONTEXT — Llineom Oil
 
-## 1. Огляд проєкту
+> **Призначення цього файла:** швидка й точна карта проєкту для AI-асистентів і розробників. Описує актуальну архітектуру, потоки даних, API, ключові інваріанти та обмеження, щоб не доводилось вгадувати структуру або читати весь репозиторій.
 
-**Llineom Oil** — це вебзастосунок-лендінг та інтернет-вітрина крафтової лляної олії гарячого віджиму та супутньої продукції (свіжої лляної макухи), виробленої родиною Тимців у селі Воля-Баранецька (Україна).
+---
 
-- **Головна ідея:** поєднати емоційний інтерактивний скролітелінг (анімована історія від поля льону та інгредієнтів через воронку й краплю до готових пляшок на п’єдесталах) із функціональним каталогом, відеодемонстрацією процесу виробництва та швидким оформленням замовлення без переходу на інші сторінки.
-- **Цільова аудиторія:** прихильники здорового харчування, крафтових фермерських продуктів і натуральних олій в Україні, які цінують свіжий віджим під замовлення (доставка Новою Поштою по Україні).
-- **Призначення:** презентація бренду та технології гарячого віджиму, демонстрація етапів виробництва, вибір фасування товарів і прийом онлайн-замовлень.
+## 1. Короткий огляд (TL;DR)
+
+**Llineom Oil** — український лендінг і вітрина крафтової лляної олії гарячого віджиму та свіжої лляної макухи (родина Тимців, с. Воля-Баранецька, доставка Новою Поштою по Україні).
+
+- **Ключова ідея:** поєднання інтерактивної 8-крокової скролітелінг-історії (`#stage`) із редакційними секціями (`ProductionRibbon`, каталог, доставка, зберігання, FAQ, контакти) та швидким оформленням замовлення через висувний кошик (`OrderDrawer`).
+- **Бекенд:** Next.js Route Handlers для прийому замовлень і обробки кнопок підтвердження в Telegram. **Бази даних/ORM наразі немає** (інтеграція з Supabase запланована — у коді є `TODO`).
+- **Мова інтерфейсу:** українська (`lang="uk"`), валюта — гривня (`₴`).
 
 ---
 
 ## 2. Технічний стек
 
-- **Мова:** TypeScript `^5.7.2` (увімкнено `"strict": true`, path-аліас `@/*` → `./src/*`).
-- **Фреймворк:** Next.js `^15.2.0` (App Router, `images: { unoptimized: true }`), React `^19.0.0`, React DOM `^19.0.0`.
-- **Стилізація та UI-система:**
-  - Tailwind CSS v4 (`^4.0.0`, `@tailwindcss/postcss`).
-  - Власні кастомні стилі та CSS-змінні у `src/app/globals.css` (без сторонніх UI-бібліотек компонентів).
-  - Шрифт `Forum` (`next/font/google`, subsets: `cyrillic`, `latin`).
-- **Анімації та скрол:**
-  - `lenis` `^1.1.13` для плавного скролу.
-  - Власний скролітелінг-рушій (`src/lib/scrollytelling/`) на базі `requestAnimationFrame`, `cubic-bezier` інтерполяції та GPU-трансформацій (`translate3d`, `rotate`, `scale`, `opacity`).
-- **Робота з медіа та утиліти:**
-  - `sharp` `^0.33.5` + `tsx` `^4.19.2` для скрипта підготовки спрайтів `scripts/prepare-sprites.ts`.
-- **База даних, ORM та бекенд:** відсутні. Проєкт наразі працює повністю на клієнті без серверного API, БД чи ORM.
+| Шар | Технологія / деталі |
+| --- | --- |
+| Мова | TypeScript `^5.7.2` (`"strict": true`, аліас `@/*` → `./src/*`) |
+| Фреймворк | Next.js `^15.2.0` (App Router, `images: { unoptimized: true }`), React `^19.0.0` |
+| Стилі | Tailwind CSS v4 (`@tailwindcss/postcss`) + кастомні CSS-змінні й стилі в `src/app/globals.css` |
+| Шрифт | `Forum` (`next/font/google`, subsets: `cyrillic`, `latin`, змінна `--font-forum`) |
+| Скрол та анімації | `lenis` `^1.1.13` + власний рушій у `src/lib/scrollytelling/` (`requestAnimationFrame`, GPU `translate3d`/`opacity`) |
+| API / інтеграції | Next.js Route Handlers (`POST /api/orders`, `POST /api/telegram/webhook`), Telegram Bot API |
+| Обробка медіа | `sharp` `^0.33.5` + `tsx` `^4.19.2` (`scripts/prepare-sprites.ts`) |
+| База даних / Auth | Відсутні (планується Supabase для збереження статусів замовлень) |
 
 ---
 
-## 3. Архітектура та структура папок
+## 3. Структура проєкту
 
 ```text
 oil/
 ├── src/
 │   ├── app/
-│   │   ├── layout.tsx              # Кореневий layout: метадані (uk), viewport, підключення шрифту Forum
-│   │   ├── page.tsx                # Головна сторінка: стан кошика (CartItem[]), керування OrderDrawer та інтеграція секцій
-│   │   └── globals.css             # Tailwind v4 + CSS-змінні палітри, стилі скрол-сцени (#stage), навігації (#nav) та адаптиву
+│   │   ├── layout.tsx                   # Root layout: lang="uk", метадані, шрифт Forum, viewport
+│   │   ├── page.tsx                     # Головна сторінка: стан кошика (CartItem[]), OrderDrawer, композиція секцій
+│   │   ├── globals.css                  # Tailwind v4, CSS-змінні палітри, стилі #stage, #nav, #scrollCue, стрічки
+│   │   └── api/
+│   │       ├── orders/route.ts          # POST /api/orders — валідація замовлення й відправка в Telegram
+│   │       └── telegram/webhook/route.ts# POST /api/telegram/webhook — обробка inline-кнопок approve/reject
 │   ├── components/
-│   │   ├── FloatingHeader.tsx      # Фіксована навігація з якірними посиланнями, кнопкою кошика та мобільним меню
-│   │   ├── OilScrollStage.tsx      # DOM-шари інтерактивної 8-крокової скрол-сцени (фони, інгредієнти, воронка, крапля, пляшки, CTA)
-│   │   ├── ScrollCue.tsx           # Індикатор «ГОРТАЙТЕ ВНИЗ» на старті сторінки
-│   │   ├── EditorialSections.tsx   # Основний контент: #oils (переваги + PressVideo), #production (4 етапи з StepClip), #catalog, #contacts
-│   │   └── OrderDrawer.tsx         # Висувна панель кошика та форми замовлення з клієнтською валідацією
+│   │   ├── FloatingHeader.tsx           # Фіксований хедер (Виробництво, Каталог, Контакти), кнопка кошика, мобільне меню
+│   │   ├── OilScrollStage.tsx           # DOM-шари 8-крокової скрол-сцени (#stage)
+│   │   ├── ScrollCue.tsx                # Індикатор прокрутки та кнопка замовлення на старті
+│   │   ├── ProductionRibbon.tsx         # Секція #production: нескінченна стрічка (3 копії), етапи 01–06, відео через IntersectionObserver
+│   │   ├── EditorialSections.tsx        # Секції #catalog, #delivery, #storage, #faq, #contacts (футер) + картка товару
+│   │   └── OrderDrawer.tsx              # Висувний кошик і форма замовлення (відправка на POST /api/orders)
 │   ├── data/
-│   │   ├── catalog.ts              # Каталог товарів (Лляна олія: 250 мл/500 мл/1 л; Лляна макуха: 7–10 кг) і типи кошика
-│   │   └── sprites.manifest.ts     # Автогенерований маніфест спрайтів (розміри nw/nh, шляхи, метрики шийки/дна пляшки)
+│   │   ├── catalog.ts                   # Джерело правди для товарів, варіантів, цін і типів кошика
+│   │   └── sprites.manifest.ts          # АВТОГЕНЕРОВАНИЙ маніфест спрайтів (не редагувати вручну)
 │   └── lib/
+│       ├── order.ts                     # parseOrder() (перерахунок цін із каталогу) та formatOrderMessage()
 │       └── scrollytelling/
-│           ├── types.ts            # Типи шарів (LayerId, LayerConfig, KeyframeTuple, FrameMetrics, StateTable) та константи (NSTATES = 8)
-│           ├── keyframes.ts        # Розрахунок метрик екрана (desktop 1440×900 / portrait 390×844) і таблиці ключових кадрів buildStates()
-│           ├── interpolator.ts     # Функція renderFrame() для покрокової інтерполяції позицій, масштабів, прозорості та тіней
-│           └── useScrollStage.ts   # Хук керування скролом (Lenis, rAF-цикл, snap-доведення, клавіатура, touch, resize)
+│           ├── types.ts                 # Типи шарів (LayerId, KeyframeTuple, FrameMetrics, StateTable), NSTATES = 8
+│           ├── keyframes.ts             # Метрики desktop (1440×900) / portrait (390×844) і таблиця кадрів buildStates()
+│           ├── interpolator.ts          # renderFrame(): інтерполяція позицій, масштабів, opacity та тіней
+│           └── useScrollStage.ts        # Lenis, rAF-цикл, snap-доведення, клавіатура, touch, resize
 ├── scripts/
-│   └── prepare-sprites.ts          # Скрипт обробки зображень (keyWhite, trim, генерація public/sprites/*.webp і sprites.manifest.ts)
+│   ├── prepare-sprites.ts               # Генерація public/sprites/*.webp і src/data/sprites.manifest.ts
+│   └── telegram-chat-id.mjs             # Утиліта отримання TELEGRAM_CHAT_ID через getUpdates
 ├── public/
-│   ├── sprites/                    # 13 оптимізованих .webp спрайтів (field, drop, funnel, bottle, cap, plinth_*, i_*)
-│   └── media/clips/                # Відеокліпи (.mp4) і постери (.webp) для етапів виробництва + фото макухи (makuha.jpg)
-├── assets/                         # Вихідні растрові зображення (.jpg) для генерації спрайтів
-├── source/                         # Вихідне відео (video.mp4)
-├── index.html                      # Початковий статичний HTML/JS-прототип (залишився в корені з ранніх етапів)
-├── next.config.ts                  # Конфігурація Next.js (unoptimized images)
-├── postcss.config.mjs              # Підключення @tailwindcss/postcss
-├── tsconfig.json                   # Налаштування TypeScript
-└── package.json                    # Скрипти: dev, build, start, lint, prepare-sprites
+│   ├── sprites/                         # 13 .webp спрайтів (field, drop, funnel, bottle, cap, plinth_*, i_*)
+│   └── media/clips/                     # Відео (.mp4) і постери (.webp): seeds, mill, heat, press, bottle; фото product-1.webp, product-2.webp, makuha.webp / makuha.jpg
+├── assets/                              # Вихідні растрові файли для prepare-sprites.ts
+├── source/video.mp4                     # Вихідне відео для нарізки кліпів
+├── index.html                           # Legacy HTML-прототип із ранніх етапів (не використовується Next.js)
+├── .env.example                         # Шаблон змінних середовища (реальні секрети — лише в .env / .env.local)
+├── next.config.ts                       # images.unoptimized = true
+├── postcss.config.mjs                   # @tailwindcss/postcss
+├── tsconfig.json                        # Strict TS + path alias @/*
+└── package.json                         # dev, build, start, lint, prepare-sprites
 ```
 
 ---
 
-## 4. Поточний статус та стан розробки
+## 4. Каталог товарів (`src/data/catalog.ts`)
 
-На поточний момент візуальна, анімаційна та клієнтська частини сайту повністю реалізовані та інтегровані:
-
-- **Скролітелінг-сцена (`OilScrollStage` + `useScrollStage`):**
-  - Працює 8-етапна анімація (`0..7`), адаптована під десктопні (`1440×900`) та портретні (`390×844`) екрани.
-  - Реалізовано плавне доведення (snap) до найближчого стану при зупинці скролу, підтримку клавіатури (`ArrowUp/Down`, `PageUp/Down`, `Space`, `Home`, `End`) та ігнорування дрібних змін висоти вікна на мобільних пристроях (адресний рядок).
-  - Забезпечено підтримку `prefers-reduced-motion: reduce`.
-- **Навігація (`FloatingHeader`):** працює плавний перехід до секцій (`#oils`, `#production`, `#catalog`, `#contacts`), повернення нагору, адаптивне мобільне меню та індикатор кількості товарів у кошику.
-- **Редакційні секції та медіа (`EditorialSections`):**
-  - Секція `#oils` з фоновим відео віджиму (`PressVideo`).
-  - Секція `#production` із 4 кроками та компонентом `StepClip` (відтворення відео лише в межах видимості через `IntersectionObserver`, кросфейд між кількома кліпами на кроці 04).
-  - Секція `#catalog` з вибором варіантів об’єму/ваги, зміною кількості (1–20) та додаванням у кошик.
-  - Футер `#contacts` з умовами доставки, зберігання та контактним блоком.
-- **Кошик і оформлення замовлення (`OrderDrawer`):**
-  - Повноцінне керування позиціями (додавання, зміна кількості, видалення, швидке додавання бестселера при порожньому кошику).
-  - Валідація полів (ім’я, телефон 10–13 цифр, місто) та відображення екрана підтвердження з номером замовлення.
-- **Пайплайн асетів:** скрипт `npm run prepare-sprites` готовий до повторної генерації `.webp` спрайтів і `sprites.manifest.ts`.
+| `productId` | Назва | `variantId` | Варіант | Ціна | Примітка / бейдж |
+| --- | --- | --- | --- | --- | --- |
+| `flax-oil` | Лляна олія | `250ml` | 250 мл | 150 ₴ | На пробу · Хіт продажів |
+| `flax-oil` | Лляна олія | `500ml` | 500 мл | 280 ₴ | Сімейний формат |
+| `flax-oil` | Лляна олія | `1l` | 1 л | 500 ₴ | Вигідний об’єм · Вигідна ціна |
+| `flax-cake` | Свіжа лляна макуха | `7-10kg` | 7–10 кг | 100 ₴ | Зображення: `/media/clips/makuha.webp` |
 
 ---
 
-## 5. Правила коду та домовленості
+## 5. Потік замовлення та API
 
-- **Клієнтські межі:** компоненти з інтерактивністю, хуками або доступом до DOM/Web API обов’язково мають директиву `'use client'`.
-- **Організація логіки:**
-  - Усі дані каталогу винесені в `src/data/catalog.ts`.
-  - Геометрія та математика скрол-анімацій ізольовані в `src/lib/scrollytelling/` і не змішуються з JSX-розміткою.
-  - Файл `src/data/sprites.manifest.ts` є автогенерованим — редагувати його вручну заборонено (оновлюється через `npm run prepare-sprites`).
-- **Продуктивність і анімації:**
-  - Для рухомих шарів `#stage` використовуються лише композитні CSS-властивості (`transform: translate3d(...)`, `opacity`) без перерахунку layout під час скролу.
-  - Обов’язкове врахування `prefers-reduced-motion` як у CSS, так і в JS (`useScrollStage.ts`, `StepClip`, `PressVideo`).
-  - Для спрайтів скрол-сцени використовується звичайний `<img>` (із локальним коментарем `eslint-disable-next-line @next/next/no-img-element`), оскільки розміри та трансформації керуються рушієм сцен, а `next.config.ts` має `images.unoptimized: true`.
-- **Дизайн-система:**
-  - Єдиний акцентний та основний шрифт — `Forum`.
-  - Фіксована тепла крафтова палітра: глибокий коричневий текст (`#421e12`), кремові фони (`#fbf3ec`, `#f7efe6`, `#fff8f0`), теракотові/бурштинові акценти (`#c8653f`, `#b5731c`, `#4a2316`).
-- **Мова інтерфейсу:** українська (`lang="uk"`), ціни в гривнях (`₴`).
+```text
+OrderDrawer.tsx (клієнтська валідація + POST /api/orders)
+  → src/app/api/orders/route.ts
+      → parseOrder() у src/lib/order.ts (ціни ЗАВЖДИ беруться з catalog.ts, не з клієнта)
+      → генерація orderNumber формату LL-XXXXXX (base36 від Date.now())
+      → formatOrderMessage() (plain text без parse_mode)
+      → Telegram sendMessage з inline_keyboard [Схвалено | Відхилено]
+  ← { orderNumber, total }  (або HTTP 400 / 502 / 503)
+
+Telegram Bot callback_query
+  → POST /api/telegram/webhook (src/app/api/telegram/webhook/route.ts)
+      → перевірка TELEGRAM_WEBHOOK_SECRET (якщо задано) і TELEGRAM_CHAT_ID
+      → парсинг /^(approve|reject):(LL-[A-Z0-9]+)$/
+      → editMessageText (оновлення рядка "Статус: ..." і прибирання кнопок) + answerCallbackQuery
+      → TODO: оновлення статусу в Supabase після підключення БД
+```
+
+### Контракт `POST /api/orders`
+- **Запит:** `{ name, phone, city, comment, items: [{ productId, variantId, quantity }] }`
+- **Валідація (`parseOrder`):** `name` ≥ 2, `city` ≥ 2, `phone` (10–13 цифр), `comment` ≤ 500 символів, `items` (1–20 позицій), кожна `quantity` ціла `1..100`, `productId`/`variantId` існують у `CATALOG_PRODUCTS`.
+- **Відповіді:** `200 { orderNumber, total }`, `400 { error: 'invalid' }`, `502 { error: 'delivery_failed' }`, `503 { error: 'not_configured' }`.
+
+### Змінні середовища (`.env.example`)
+- `TELEGRAM_BOT_TOKEN` — токен бота Telegram (обов’язково для API).
+- `TELEGRAM_CHAT_ID` — ID дозволеного чату отримувача (можна знайти через `node --env-file=.env.local scripts/telegram-chat-id.mjs`).
+- `TELEGRAM_WEBHOOK_SECRET` — опціональний секрет заголовка `x-telegram-bot-api-secret-token` для перевірки webhook.
 
 ---
 
-## 6. Найближчі задачі (To-Do)
+## 6. Ключові правила, безпека та інваріанти
 
-1. **Бекенд-інтеграція замовлень:** реалізувати реальну відправку форми з `OrderDrawer.tsx` (наприклад, через Next.js Route Handler `/api/orders` у Telegram-бот, email або CRM), оскільки зараз генерується лише локальний фіктивний номер `LL-XXXX`.
-2. **Актуалізація контактів:** замінити шаблонні дані у `EditorialSections.tsx` (`+38 (067) 000-00-00`, `hello@llineom.oil`, загальні посилання `https://t.me` та `https://instagram.com`) на реальні контакти майстерні.
-3. **Персистентність кошика:** додати збереження кошика в `localStorage` у `src/app/page.tsx` (наразі при кожному завантаженні сторінки кошик ініціалізується фіксованим дефолтним товаром — 1×250 мл олії).
-4. **Прибирання legacy-прототипу:** перевірити незакомічені зміни в кореневому `index.html` та видалити або перенести його в архів, якщо він більше не потрібен.
-5. **SEO, OpenGraph та фінальна перевірка:** додати favicon, OpenGraph-теги (зображення для соцмереж) у `src/app/layout.tsx`, а також прогнати `npm run lint` і `npm run build` перед деплоєм.
+1. **Автогенерований файл:** не редагувати `src/data/sprites.manifest.ts` вручну — змінювати `scripts/prepare-sprites.ts` і запускати `npm run prepare-sprites`.
+2. **Безпека замовлень і секретів:**
+   - Ціни та назви товарів у замовленні беруться **виключно** з `CATALOG_PRODUCTS` на сервері (`parseOrder`).
+   - Повідомлення в Telegram надсилаються як plain text **без** `parse_mode`, щоб введення користувача не ламало розмітку.
+   - У `catch` не логувати повний об’єкт помилки чи URL запиту до Telegram (там може бути токен бота) — лише `error.name`.
+   - Ніколи не читати й не комітити реальний `.env` / `.env.local`; для документації орієнтуватись лише на `.env.example`.
+3. **Скрол і продуктивність:**
+   - Анімації `#stage` використовують лише композитні властивості (`transform: translate3d(...)`, `opacity`).
+   - `OrderDrawer` блокує scroll на `html`/`body` ізольовано від Lenis.
+   - Обов’язкова підтримка `prefers-reduced-motion: reduce` (`useScrollStage`, `ProductionRibbon`, CSS).
+   - Для спрайтів і медіа в `OilScrollStage`, `ProductionRibbon` та `EditorialSections` використовуються звичайні `<img>` (через `images.unoptimized: true` та ручний контроль розмірів/анімацій).
+4. **Візуальна система (`src/app/globals.css`):**
+   - Єдиний шрифт: `Forum`.
+   - Основні CSS-змінні: `--ink: #421e12`, `--ink-muted: #5c3322`, `--head: #c8653f`, `--oil-gold: #8c520c`, `--oil-gold-bright: #dca044`, `--paper: #f8efe5`, `--paper-warm: #f2e1cf`, `--paper-deep: #ead2ba`, `--espresso: #230e07`, `--white: #fff8f0`.
+5. **Клієнтські межі:** інтерактивні компоненти та сторінка `src/app/page.tsx` мають директиву `'use client'`.
+
+---
+
+## 7. Секції сторінки та навігація
+
+1. `#stage` (`OilScrollStage`) — 8-крокова інтерактивна скрол-сцена (`0..7`).
+2. `#production` (`ProductionRibbon`) — горизонтальна безшовна стрічка виробництва (`01–06`) із кнопкою паузи/запуску.
+3. `#catalog` (`EditorialSections`) — картки товарів, вибір фасування, кількість і додавання в кошик.
+4. `#delivery` (`EditorialSections`) — умови доставки.
+5. `#storage` (`EditorialSections`) — рекомендації щодо зберігання.
+6. `#faq` (`EditorialSections`) — часті запитання.
+7. `#contacts` (`EditorialSections`) — футер із контактами (`+38 (098) 673-25-62`, `svtm1234567@gmail.com`).
+
+Пункти навігації у `FloatingHeader`: **Виробництво** (`#production`), **Каталог** (`#catalog`), **Контакти** (`#contacts`) + кнопка **Замовити (N)**. Секція `#oils` була видалена раніше (коміт `1d7eaad`).
+
+---
+
+## 8. Команди
+
+```bash
+npm run dev              # локальна розробка (Next.js)
+npm run build            # продакшн-збірка
+npm run start            # запуск продакшн-сервера
+npm run lint             # перевірка ESLint
+npm run prepare-sprites  # перегенерація public/sprites/*.webp і sprites.manifest.ts
+node --env-file=.env.local scripts/telegram-chat-id.mjs  # пошук TELEGRAM_CHAT_ID
+```
+
+---
+
+## 9. Відомі прогалини та найближчі задачі (To-Do)
+
+1. **Посилання на соцмережі:** у `src/components/EditorialSections.tsx` (`#contacts`) замінити загальні URL `https://t.me` та `https://instagram.com` на реальні профілі (телефон і email уже актуальні).
+2. **Персистентність кошика:** `src/app/page.tsx` зараз ініціалізує `cart` порожнім масивом `[]` без збереження в `localStorage`.
+3. **База даних (Supabase):** у `src/app/api/telegram/webhook/route.ts` є `TODO` для збереження/оновлення статусу замовлення в Supabase (поки що статус змінюється лише в тексті Telegram-повідомлення).
+4. **Legacy-файли:** перевірити та за потреби видалити/архівувати кореневий `index.html`, якщо старий статичний прототип більше не потрібен.
+5. **SEO та OpenGraph:** додати favicon, `metadata.openGraph` (зображення для прев’ю в соцмережах) у `src/app/layout.tsx`, перевірити `npm run lint` і `npm run build` перед деплоєм.
+6. **Незакомічені зміни (на момент оновлення):** у робочій копії змінені медіафайли, `src/app/globals.css`, `src/components/EditorialSections.tsx`, `src/components/ProductionRibbon.tsx`, `src/data/catalog.ts`, і додано `public/media/clips/makuha.webp`.

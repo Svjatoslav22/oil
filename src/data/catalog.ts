@@ -52,10 +52,10 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     subtitle: 'Клітковина та рослинний білок',
     description:
       'Натуральна свіжа лляна макуха, що залишається після гарячого пресування насіння. Ароматна й поживна — ідеально для смузі, випічки, каш та щоденного раціону.',
-    image: '/media/clips/makuha.jpg',
+    image: '/media/clips/makuha.webp',
     imageAlt: 'Свіжа пресована лляна макуха після віджиму олії',
-    imageWidth: 1280,
-    imageHeight: 960,
+    imageWidth: 960,
+    imageHeight: 720,
     variants: [
       { id: '7-10kg', label: '7–10 кг', price: 100 },
     ],

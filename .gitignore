@@ -1,12 +1,57 @@
-﻿# Environment variables & private API keys
+﻿# Environment variables, keys & secrets
 .env
 .env.*
 .env*.local
 !.env.example
 *.pem
 *.key
+*.p12
+*.pfx
+*.crt
+*.cert
+*.jks
+*.keystore
+*.secret
+secrets/
+.secrets/
+credentials.json
+*service-account*.json
+*serviceAccount*.json
+.npmrc
+.netrc
+
+# Cloud & local CLI state
+.vercel/
+.supabase/
+supabase/.temp/
+
+# Local databases, dumps & backups (may contain customer PII)
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.bak
+*.backup
+
+# Logs (may leak tokens, headers, or local paths)
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Dependencies & build output
 node_modules/
+.next/
+out/
 dist/
 build/
-.next/
+coverage/
 *.tsbuildinfo
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
