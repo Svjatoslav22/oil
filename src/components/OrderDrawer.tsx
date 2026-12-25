@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { CATALOG_PRODUCTS, type CartItem } from '@/data/catalog';
 
 interface OrderDrawerProps {
@@ -41,9 +41,17 @@ export function OrderDrawer({
   } | null>(null);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const baseId = useId();
+  const nameId = `${baseId}-name`;
+  const phoneId = `${baseId}-phone`;
+  const cityId = `${baseId}-city`;
+  const commentId = `${baseId}-comment`;
 
   useEffect(() => {
     if (!open) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    panelRef.current?.focus();
     const prevHtmlOverflow = document.documentElement.style.overflow;
     const prevBodyOverflow = document.body.style.overflow;
     document.documentElement.style.overflow = 'hidden';
@@ -57,6 +65,7 @@ export function OrderDrawer({
       document.documentElement.style.overflow = prevHtmlOverflow;
       document.body.style.overflow = prevBodyOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      if (previouslyFocused && document.contains(previouslyFocused)) previouslyFocused.focus();
     };
   }, [open, onClose]);
 
@@ -140,8 +149,10 @@ export function OrderDrawer({
       onClick={handleResetAndClose}
     >
       <div
+        ref={panelRef}
+        tabIndex={-1}
         data-lenis-prevent
-        className="flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto overscroll-contain border-l border-[#421e12]/35 bg-[#f8efe5] p-5 text-[#421e12] sm:p-8"
+        className="flex h-dvh w-full max-w-lg flex-col justify-between overflow-y-auto overscroll-contain border-l border-[#421e12]/35 bg-[#f8efe5] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-[#421e12] outline-none sm:p-8 sm:pb-[calc(2rem+env(safe-area-inset-bottom))]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative z-10">
@@ -217,7 +228,7 @@ export function OrderDrawer({
                           type="button"
                           aria-label="Зменшити"
                           onClick={() => onUpdateQty(item.productId, item.variantId, -1)}
-                          className="flex h-8 w-8 cursor-pointer items-center justify-center text-base text-[#421e12] hover:bg-[#421e12]/10"
+                          className="flex h-10 w-10 cursor-pointer items-center justify-center text-base text-[#421e12] hover:bg-[#421e12]/10"
                         >
                           −
                         </button>
@@ -228,7 +239,7 @@ export function OrderDrawer({
                           type="button"
                           aria-label="Збільшити"
                           onClick={() => onUpdateQty(item.productId, item.variantId, 1)}
-                          className="flex h-8 w-8 cursor-pointer items-center justify-center text-base text-[#421e12] hover:bg-[#421e12]/10"
+                          className="flex h-10 w-10 cursor-pointer items-center justify-center text-base text-[#421e12] hover:bg-[#421e12]/10"
                         >
                           +
                         </button>
@@ -242,7 +253,7 @@ export function OrderDrawer({
                         type="button"
                         aria-label="Видалити"
                         onClick={() => onRemoveItem(item.productId, item.variantId)}
-                        className="flex h-8 w-8 cursor-pointer items-center justify-center text-sm text-[#5c3322] transition-colors hover:text-[#421e12]"
+                        className="flex h-10 w-10 cursor-pointer items-center justify-center text-sm text-[#5c3322] transition-colors hover:text-[#421e12]"
                       >
                         ✕
                       </button>
@@ -260,11 +271,13 @@ export function OrderDrawer({
 
               <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-4">
                 <div>
-                  <label className="mb-2 block text-sm tracking-[0.01em] text-[#5c3322]">
+                  <label htmlFor={nameId} className="mb-2 block text-sm tracking-[0.01em] text-[#5c3322]">
                     Ім’я та прізвище *
                   </label>
                   <input
+                    id={nameId}
                     type="text"
+                    autoComplete="name"
                     value={name}
                     aria-invalid={Boolean(errors.name)}
                     onChange={(e) => setName(e.target.value)}
@@ -279,11 +292,14 @@ export function OrderDrawer({
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm tracking-[0.01em] text-[#5c3322]">
+                  <label htmlFor={phoneId} className="mb-2 block text-sm tracking-[0.01em] text-[#5c3322]">
                     Телефон *
                   </label>
                   <input
+                    id={phoneId}
                     type="tel"
+                    autoComplete="tel"
+                    inputMode="tel"
                     value={phone}
                     aria-invalid={Boolean(errors.phone)}
                     onChange={(e) => setPhone(e.target.value)}
@@ -298,11 +314,13 @@ export function OrderDrawer({
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm tracking-[0.01em] text-[#5c3322]">
+                  <label htmlFor={cityId} className="mb-2 block text-sm tracking-[0.01em] text-[#5c3322]">
                     Місто *
                   </label>
                   <input
+                    id={cityId}
                     type="text"
+                    autoComplete="address-level2"
                     value={city}
                     aria-invalid={Boolean(errors.city)}
                     onChange={(e) => setCity(e.target.value)}
@@ -317,11 +335,13 @@ export function OrderDrawer({
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm tracking-[0.01em] text-[#5c3322]">
+                  <label htmlFor={commentId} className="mb-2 block text-sm tracking-[0.01em] text-[#5c3322]">
                     Коментар до замовлення
                   </label>
                   <textarea
+                    id={commentId}
                     rows={2}
+                    autoComplete="off"
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     placeholder="Побажання щодо відправки чи дзвінка"

@@ -29,15 +29,34 @@ html::-webkit-scrollbar {
   display: none;
 }
 
+@media (pointer: fine) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(66, 30, 18, 0.45) transparent;
+  }
+
+  html::-webkit-scrollbar {
+    display: block;
+    width: 8px;
+  }
+
+  html::-webkit-scrollbar-thumb {
+    background: rgba(66, 30, 18, 0.45);
+    border-radius: 4px;
+  }
+}
+
 body {
   font-family: var(--font-forum), Georgia, serif;
   color: var(--ink);
+  font-weight: 400;
+  font-synthesis-weight: none;
   overflow-x: hidden;
 }
 
 #scrollCue {
   position: fixed;
-  bottom: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   z-index: 30;
@@ -84,7 +103,7 @@ body {
 }
 
 #scrollCueInner span {
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0.02em;
   color: #fff9f1;
   text-shadow: 0 1px 8px rgba(45, 20, 8, 0.55);
@@ -323,6 +342,17 @@ body {
   z-index: 11;
 }
 
+.bottle-glow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(220, 160, 68, 0.55) 0%,
+    rgba(220, 160, 68, 0.18) 48%,
+    rgba(220, 160, 68, 0) 74%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
 #bot_l,
 #bot_r,
 #cap_l,
@@ -337,10 +367,10 @@ body {
 
 nav#nav {
   position: fixed;
-  top: 18px;
+  top: calc(18px + env(safe-area-inset-top, 0px));
   left: 50%;
   transform: translateX(-50%);
-  width: min(92vw, 960px);
+  width: min(calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), 960px);
   z-index: 40;
   display: flex;
   justify-content: space-between;
@@ -382,7 +412,7 @@ nav#nav .links {
 
 nav#nav .links a {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.02em;
   min-height: 28px;
   opacity: 0.85;
@@ -402,10 +432,14 @@ nav#nav .nav-actions {
 nav#nav .nav-cta {
   background: #4a2316;
   color: #fff8f0;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
   border-radius: 10px;
   padding: 10px 22px;
-  font-size: 13.5px;
-  font-weight: 500;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 400;
   letter-spacing: 0.02em;
   white-space: nowrap;
   transition: background 0.2s ease;
@@ -422,9 +456,11 @@ nav#nav .nav-cta:hover {
 #mobileMenu {
   display: none;
   position: fixed;
-  top: 64px;
-  left: 12px;
-  right: 12px;
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  max-height: calc(100dvh - 76px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
   z-index: 39;
   background: #f7efe6;
   border: 1px solid rgba(59, 38, 24, 0.12);
@@ -449,7 +485,7 @@ nav#nav .nav-cta:hover {
   display: block;
   padding: 13px 16px;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.02em;
   color: #2c1a11;
   text-decoration: none;
@@ -472,8 +508,8 @@ nav#nav .nav-cta:hover {
 @media (max-width: 768px) {
   nav#nav {
     flex-wrap: nowrap;
-    top: 12px;
-    width: calc(100vw - 24px);
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    width: calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
     padding: 6px 8px 6px 18px;
     border-radius: 18px;
   }
@@ -485,7 +521,7 @@ nav#nav .nav-cta:hover {
   }
   nav#nav .nav-cta {
     padding: 8px 16px;
-    font-size: 12.5px;
+    font-size: 14px;
   }
   #menuToggle {
     display: inline-flex;
@@ -493,8 +529,8 @@ nav#nav .nav-cta:hover {
     align-items: center;
     justify-content: center;
     gap: 5px;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border-radius: 10px;
     border: 1px solid rgba(59, 38, 24, 0.14);
     background: rgba(255, 255, 255, 0.35);
@@ -586,7 +622,7 @@ footer :focus-visible {
   background-color: rgba(248, 239, 229, 0.22);
 }
 
-/* Editorial motion: 520ms ease-out reveals, self-drawing lines, <=20px parallax */
+/* Editorial motion: 520ms ease-out reveals, self-drawing lines */
 @media (prefers-reduced-motion: no-preference) {
   [data-motion="ready"] .reveal-block {
     opacity: 0;
@@ -615,25 +651,6 @@ footer :focus-visible {
       animation: drawRule linear both;
       animation-timeline: view();
       animation-range: entry 4% entry 48%;
-    }
-
-    @keyframes editorialParallax {
-      from {
-        transform: translate3d(0, -10px, 0);
-      }
-      to {
-        transform: translate3d(0, 10px, 0);
-      }
-    }
-
-    .parallax-wrap {
-      view-timeline: --editorial-media block;
-    }
-
-    .parallax-media {
-      animation: editorialParallax linear both;
-      animation-timeline: --editorial-media;
-      animation-range: entry 0% exit 100%;
     }
   }
 

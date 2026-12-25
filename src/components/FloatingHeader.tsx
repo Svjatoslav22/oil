@@ -26,6 +26,8 @@ export function FloatingHeader({
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    if (!menuOpen) return;
+
     const handleDocumentClick = (e: MouseEvent) => {
       const target = e.target as Node | null;
       if (!target) return;
@@ -39,13 +41,19 @@ export function FloatingHeader({
       setMenuOpen(false);
     };
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+
     document.addEventListener('click', handleDocumentClick);
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('click', handleDocumentClick);
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [menuOpen]);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
     e.preventDefault();
@@ -81,17 +89,16 @@ export function FloatingHeader({
         </div>
 
         <div className="nav-actions">
-          <a
-            href="#order"
+          <button
+            type="button"
             className="nav-cta"
-            onClick={(e) => {
-              e.preventDefault();
+            onClick={() => {
               setMenuOpen(false);
               onOpenOrder();
             }}
           >
             {cartCount > 0 ? `Замовити (${cartCount})` : 'Замовити'}
-          </a>
+          </button>
           <button
             id="menuToggle"
             type="button"

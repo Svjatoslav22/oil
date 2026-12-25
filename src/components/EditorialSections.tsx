@@ -93,7 +93,7 @@ function CatalogProductCard({
           }`}
         />
         {activeBadge && (
-          <span className="absolute top-4 left-4 z-20 rounded-[6px] bg-[#4a2316] px-4 py-2 text-[13px] tracking-[0.01em] text-[#fff8f0]">
+          <span className="absolute top-4 left-4 z-20 rounded-[6px] bg-[#4a2316] px-4 py-2 text-sm tracking-[0.01em] text-[#fff8f0]">
             {activeBadge}
           </span>
         )}
@@ -101,7 +101,7 @@ function CatalogProductCard({
 
       <div className="flex flex-col justify-between px-3 py-3 sm:px-4 md:py-4">
         <div>
-          <p className="text-[13px] tracking-[0.01em] text-[#8c520c]">{subtitleText}</p>
+          <p className="text-sm tracking-[0.01em] text-[#8c520c]">{subtitleText}</p>
 
           <h3
             className={`mt-3 leading-[1.05] text-[#421e12] ${
@@ -117,14 +117,14 @@ function CatalogProductCard({
 
           {product.variants.length > 1 ? (
             <div className="mt-6">
-              <p className="mb-3 text-[13px] tracking-[0.01em] text-[#5c3322]">
+              <p className="mb-3 text-sm tracking-[0.01em] text-[#5c3322]">
                 {variantHeading}
               </p>
               <div
                 role="radiogroup"
                 aria-label={variantHeading}
                 className={`grid gap-3 ${
-                  product.variants.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:max-w-sm'
+                  product.variants.length === 3 ? 'grid-cols-1 min-[420px]:grid-cols-3' : 'grid-cols-2 sm:max-w-sm'
                 }`}
               >
                 {product.variants.map((variant) => {
@@ -159,7 +159,7 @@ function CatalogProductCard({
             </div>
           ) : (
             <div className="mt-6">
-              <p className="mb-3 text-[13px] tracking-[0.01em] text-[#5c3322]">
+              <p className="mb-3 text-sm tracking-[0.01em] text-[#5c3322]">
                 Фасування
               </p>
               <div className="inline-flex items-baseline gap-2 rounded-[10px] border border-[#421e12]/18 bg-[#f7efe6]/70 px-4 py-3 text-[#421e12]">
@@ -175,7 +175,7 @@ function CatalogProductCard({
         <div className="mt-7 border-t border-[#421e12]/12 pt-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span className="block text-[13px] tracking-[0.01em] text-[#5c3322]">
+              <span className="block text-sm tracking-[0.01em] text-[#5c3322]">
                 Вартість
               </span>
               <span className="text-3xl tabular-nums text-[#421e12]">
@@ -265,66 +265,8 @@ export function EditorialSections({
       }
     });
 
-    // Fallback <=20px parallax when native CSS view-timeline is unavailable
-    let cleanupParallax: (() => void) | undefined;
-    if (!supportsViewTimeline) {
-      const wraps = Array.from(root.querySelectorAll<HTMLElement>('.parallax-wrap'));
-      const activeWraps = new Set<HTMLElement>();
-      let rafId = 0;
-
-      const mq = window.matchMedia('(prefers-reduced-motion: no-preference)');
-      const updateParallax = () => {
-        rafId = 0;
-        if (!mq.matches) {
-          wraps.forEach((wrap) => {
-            const media = wrap.querySelector<HTMLElement>('.parallax-media');
-            if (media) media.style.transform = '';
-          });
-          return;
-        }
-        const vh = window.innerHeight || 1;
-        activeWraps.forEach((wrap) => {
-          const media = wrap.querySelector<HTMLElement>('.parallax-media');
-          if (!media) return;
-          const rect = wrap.getBoundingClientRect();
-          const progress = Math.min(1, Math.max(0, (vh - rect.top) / (vh + rect.height)));
-          const offset = (progress * 2 - 1) * 10; // strictly -10px..+10px (20px range)
-          media.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0)`;
-        });
-      };
-
-      const onScroll = () => {
-        if (!rafId && activeWraps.size > 0) {
-          rafId = requestAnimationFrame(updateParallax);
-        }
-      };
-
-      const parallaxIo = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            const el = entry.target as HTMLElement;
-            if (entry.isIntersecting) activeWraps.add(el);
-            else activeWraps.delete(el);
-          });
-          onScroll();
-        },
-        { threshold: 0 },
-      );
-
-      wraps.forEach((w) => parallaxIo.observe(w));
-      window.addEventListener('scroll', onScroll, { passive: true });
-      updateParallax();
-
-      cleanupParallax = () => {
-        if (rafId) cancelAnimationFrame(rafId);
-        parallaxIo.disconnect();
-        window.removeEventListener('scroll', onScroll);
-      };
-    }
-
     return () => {
       io.disconnect();
-      cleanupParallax?.();
       delete root.dataset.motion;
       nodes.forEach((node) => node.classList.remove('is-visible'));
     };
@@ -346,7 +288,7 @@ export function EditorialSections({
       {/* #catalog — Botanical Journal Spread III (Apothecary Product Labels for Oil & Flax Cake) */}
       <section
         id="catalog"
-        className="relative z-10 mx-auto max-w-6xl px-4 py-24 min-[400px]:px-5 sm:px-8 md:py-36 lg:px-12"
+        className="relative z-10 mx-auto max-w-6xl scroll-mt-24 px-4 py-24 min-[400px]:px-5 sm:px-8 md:py-36 lg:px-12"
       >
         <div className="reveal-block border-y-[3px] border-double border-[#421e12]/35 py-6 md:py-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -388,7 +330,7 @@ export function EditorialSections({
       <section
         id="delivery"
         aria-labelledby="delivery-heading"
-        className="relative z-10 border-t border-[#421e12]/22 bg-[#f8efe5] py-16 md:py-24"
+        className="relative z-10 scroll-mt-24 border-t border-[#421e12]/22 bg-[#f8efe5] py-16 md:py-24"
       >
         <div className="mx-auto max-w-6xl px-4 min-[400px]:px-5 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 gap-y-10 lg:grid-cols-12 lg:gap-x-10">
@@ -464,7 +406,7 @@ export function EditorialSections({
       <section
         id="storage"
         aria-labelledby="storage-heading"
-        className="relative z-10 border-t border-[#421e12]/22 bg-[#efe0ce] pt-16 pb-10 md:pt-22 md:pb-14"
+        className="relative z-10 scroll-mt-24 border-t border-[#421e12]/22 bg-[#efe0ce] pt-16 pb-10 md:pt-22 md:pb-14"
       >
         <div className="mx-auto max-w-6xl px-4 min-[400px]:px-5 sm:px-8 lg:px-12">
           <div className="reveal-block border-l-2 border-[#8c520c] pl-5 sm:pl-8 lg:ml-[8.333%]">
@@ -520,7 +462,7 @@ export function EditorialSections({
       <section
         id="faq"
         aria-labelledby="faq-heading"
-        className="relative z-10 border-t border-[#421e12]/22 bg-[#f8efe5] py-16 md:py-24"
+        className="relative z-10 scroll-mt-24 border-t border-[#421e12]/22 bg-[#f8efe5] py-16 md:py-24"
       >
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-y-8 px-4 min-[400px]:px-5 sm:px-8 lg:grid-cols-12 lg:gap-x-10 lg:px-12">
           <h2
