@@ -114,7 +114,8 @@ export function buildStates(
 
   // Headline
   const hx = pick(92, 22);
-  const hy = pick(96, 165);
+  // Keep the headline below the fixed header on short laptop viewports.
+  const hy = Math.max(pick(96, 165), (navBottomPx + 8 - oy) / u);
   S.headline = all((i) => [hx, hy + dn(i), 0, 0, 0.96]);
 
   // Backgrounds

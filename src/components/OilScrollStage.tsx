@@ -19,7 +19,7 @@ const INGREDIENT_LABELS: Record<IngredientName, string> = {
 };
 
 export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps) {
-  const { trackRef, stageRef, ctaSubRef, ctaLinkRef, registerLayer } = controller;
+  const { trackRef, stageRef, ctaSubRef, ctaLinkRef, glowRef, registerLayer } = controller;
 
   return (
     <>
@@ -64,6 +64,7 @@ export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps)
           height={SPRITES.field.nh}
           alt=""
           draggable={false}
+          fetchPriority="high"
         />
         <div id="horizonBand" ref={registerLayer('horizonBand')} />
         <div id="scrim" ref={registerLayer('scrim')} />
@@ -95,6 +96,7 @@ export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps)
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           id="drop"
+          decoding="async"
           ref={registerLayer('drop')}
           src={SPRITES.drop.src}
           width={SPRITES.drop.nw}
@@ -105,6 +107,7 @@ export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps)
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           id="funnel"
+          decoding="async"
           ref={registerLayer('funnel')}
           src={SPRITES.funnel.src}
           width={SPRITES.funnel.nw}
@@ -116,6 +119,7 @@ export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps)
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           id="p_l"
+          decoding="async"
           ref={registerLayer('p_l')}
           src={SPRITES.plinth_tall.src}
           width={SPRITES.plinth_tall.nw}
@@ -126,6 +130,7 @@ export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps)
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           id="p_r"
+          decoding="async"
           ref={registerLayer('p_r')}
           src={SPRITES.plinth_tall.src}
           width={SPRITES.plinth_tall.nw}
@@ -136,6 +141,7 @@ export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps)
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           id="p_m"
+          decoding="async"
           ref={registerLayer('p_m')}
           src={SPRITES.plinth_short.src}
           width={SPRITES.plinth_short.nw}
@@ -150,6 +156,7 @@ export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps)
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           id="bot_l"
+          decoding="async"
           ref={registerLayer('bot_l')}
           src={SPRITES.bottle.src}
           width={SPRITES.bottle.nw}
@@ -160,6 +167,7 @@ export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps)
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           id="bot_r"
+          decoding="async"
           ref={registerLayer('bot_r')}
           src={SPRITES.bottle.src}
           width={SPRITES.bottle.nw}
@@ -170,6 +178,7 @@ export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps)
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           id="cap_l"
+          decoding="async"
           ref={registerLayer('cap_l')}
           src={SPRITES.cap.src}
           width={SPRITES.cap.nw}
@@ -180,6 +189,7 @@ export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps)
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           id="cap_r"
+          decoding="async"
           ref={registerLayer('cap_r')}
           src={SPRITES.cap.src}
           width={SPRITES.cap.nw}
@@ -189,10 +199,12 @@ export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps)
         />
 
         <div id="sh_m" className="sh" ref={registerLayer('sh_m')} />
+        <div id="bot_glow" className="bottle-glow" ref={glowRef} />
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           id="bot_m"
+          decoding="async"
           ref={registerLayer('bot_m')}
           src={SPRITES.bottle.src}
           width={SPRITES.bottle.nw}
@@ -203,6 +215,7 @@ export function OilScrollStage({ controller, onOpenOrder }: OilScrollStageProps)
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           id="cap_m"
+          decoding="async"
           ref={registerLayer('cap_m')}
           src={SPRITES.cap.src}
           width={SPRITES.cap.nw}

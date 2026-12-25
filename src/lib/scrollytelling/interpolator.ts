@@ -8,6 +8,9 @@ import {
   type StateTable,
 } from './types';
 
+/** Must match the width/height of #bot_glow in globals.css. */
+const GLOW_BASE = 400;
+
 export function renderFrame(
   rawP: number,
   layers: Record<LayerId, LayerConfig>,
@@ -15,6 +18,7 @@ export function renderFrame(
   elements: Map<LayerId, HTMLElement>,
   metrics: FrameMetrics,
   cueInnerEl: HTMLElement | null,
+  glowEl: HTMLElement | null = null,
 ): void {
   const lastState = metrics.port ? LAST_PORT : LAST;
   const P = clamp(rawP, 0, lastState);
@@ -66,6 +70,7 @@ export function renderFrame(
 
     const x = a[0] + (b[0] - a[0]) * lf;
     let y = a[1] + (b[1] - a[1]) * lf;
+    let glow = 0;
 
     if (key === 'bot_m') {
       let dy = 0;
@@ -81,10 +86,8 @@ export function renderFrame(
         g = 1 - (P - catchP) / 0.25;
       }
       y += dy;
-      el.style.filter =
-        g > 0.005
-          ? `brightness(${(1 + 0.08 * g).toFixed(3)}) drop-shadow(0 0 ${(18 * g).toFixed(1)}px rgba(235,168,52,${(0.35 * g).toFixed(3)}))`
-          : '';
+      // Composite-only glow: a separate layer animated via transform/opacity (no filter).
+      glow = g > 0.005 ? g : 0;
     }
 
     const px = metrics.ox + x * metrics.u;
@@ -99,6 +102,11 @@ export function renderFrame(
       const r = a[3] + (b[3] - a[3]) * lf;
       const s = (w * metrics.u) / l.nw;
       el.style.transform = `translate3d(${px - l.nw / 2}px,${py - l.nh / 2}px,0) rotate(${r}deg) scale(${l.flip ? -s : s},${s})`;
+      if (key === 'bot_m' && glowEl) {
+        const gs = (w * metrics.u * 2) / GLOW_BASE;
+        glowEl.style.opacity = String(Math.min(1, glow * o));
+        glowEl.style.transform = `translate3d(${px - GLOW_BASE / 2}px,${py - GLOW_BASE / 2}px,0) scale(${gs})`;
+      }
     }
   }
 }

@@ -353,6 +353,12 @@ body {
   pointer-events: none;
 }
 
+#bot_glow {
+  z-index: 10;
+  width: 400px;
+  height: 400px;
+}
+
 #bot_l,
 #bot_r,
 #cap_l,

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 type Frame = {
   id: string;
@@ -85,38 +85,31 @@ const FRAMES: Frame[] = [
   },
 ];
 
-function Media({ frame, paused }: { frame: Frame; paused: boolean }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
+function Media({ frame }: { frame: Frame }) {
   const imgRef = useRef<HTMLImageElement>(null);
-  const [visible, setVisible] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    if (!frame.video && imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
-      setLoaded(true);
+    if (!frame.video) {
+      if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) setLoaded(true);
+      return;
     }
-  }, [frame.video]);
+    // Video clips show their poster: drop the shimmer as soon as the poster is decoded.
+    const poster = new Image();
+    poster.onload = () => setLoaded(true);
+    poster.onerror = () => setLoaded(true);
+    poster.src = frame.image;
+    return () => {
+      poster.onload = null;
+      poster.onerror = null;
+    };
+  }, [frame.video, frame.image]);
 
-  useEffect(() => {
-    const el = videoRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
-      threshold: 0.3,
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (visible && !paused) video.play().catch(() => {});
-    else video.pause();
-  }, [visible, paused]);
+  const shimmer = loaded ? '' : 'skeleton-shimmer--dark';
 
   if (!frame.video) {
     return (
-      <div className={`relative h-full w-full ${loaded ? '' : 'skeleton-shimmer--dark'}`}>
+      <div className={`relative h-full w-full ${shimmer}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={imgRef}
@@ -136,9 +129,8 @@ function Media({ frame, paused }: { frame: Frame; paused: boolean }) {
   }
 
   return (
-    <div className="skeleton-shimmer--dark relative h-full w-full">
+    <div className={`relative h-full w-full ${shimmer}`}>
       <video
-        ref={videoRef}
         src={frame.video}
         poster={frame.image}
         width={540}
@@ -149,30 +141,80 @@ function Media({ frame, paused }: { frame: Frame; paused: boolean }) {
         preload="none"
         aria-label={frame.alt}
         disablePictureInPicture
+        onLoadedData={() => setLoaded(true)}
         className="relative z-10 h-full w-full object-cover"
       />
     </div>
   );
 }
-
 /** Three copies keep the loop seamless even on very wide screens. */
 const COPIES = [0, 1, 2];
 
 export function ProductionRibbon() {
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
+  const [reduce, setReduce] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
+  const visibleRef = useRef(new Set<HTMLVideoElement>());
+  const pausedRef = useRef(false);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const apply = () => {
+      setReduce(mq.matches);
+      if (mq.matches) setPaused(true);
+    };
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
   }, []);
+
+  const sync = useCallback(() => {
+    rootRef.current?.querySelectorAll('video').forEach((video) => {
+      if (visibleRef.current.has(video) && !pausedRef.current) video.play().catch(() => {});
+      else video.pause();
+    });
+  }, []);
+
+  // One observer for every clip in the ribbon.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const visible = visibleRef.current;
+    visible.clear();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const video = entry.target as HTMLVideoElement;
+          if (entry.isIntersecting) visible.add(video);
+          else visible.delete(video);
+        }
+        sync();
+      },
+      { threshold: 0.3 },
+    );
+    root.querySelectorAll('video').forEach((video) => io.observe(video));
+    return () => {
+      io.disconnect();
+      visible.clear();
+    };
+  }, [reduce, sync]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    sync();
+  }, [paused, sync]);
+
+  const copies = reduce ? [0] : COPIES;
 
   const release = () => setHeld(false);
 
   return (
     <section
+      ref={rootRef}
       id="production"
       aria-labelledby="production-heading"
-      className="relative z-10 overflow-hidden bg-[#2b120a] py-16 text-[#fff8f0] md:py-24"
+      className="relative z-10 scroll-mt-24 overflow-hidden bg-[#2b120a] py-16 text-[#fff8f0] md:py-24"
     >
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-end justify-between gap-4 px-5 sm:px-8 lg:px-12">
         <div>
@@ -206,7 +248,7 @@ export function ProductionRibbon() {
         onContextMenu={(e) => e.preventDefault()}
       >
         <div className="ribbon-track">
-          {COPIES.map((copy) => (
+          {copies.map((copy) => (
             <ol
               key={copy}
               aria-hidden={copy > 0 || undefined}
@@ -222,7 +264,7 @@ export function ProductionRibbon() {
                       frame.tall ? 'h-[clamp(300px,50vh,500px)]' : 'h-[clamp(260px,43vh,430px)]'
                     }`}
                   >
-                    <Media frame={frame} paused={paused} />
+                    <Media frame={frame} />
                   </div>
                   <p className="mt-3 flex items-baseline gap-3">
                     <span className="text-base text-[#dca044] tabular-nums">{frame.num}</span>

@@ -60,6 +60,7 @@ export interface ScrollStageController {
   cueInnerRef: React.RefObject<HTMLDivElement | null>;
   ctaSubRef: React.RefObject<HTMLSpanElement | null>;
   ctaLinkRef: React.RefObject<HTMLAnchorElement | null>;
+  glowRef: React.RefObject<HTMLDivElement | null>;
   registerLayer: (id: LayerId) => (el: HTMLElement | null) => void;
   goTo: (targetState: number) => void;
   scrollToSection: (sectionId: string) => void;
@@ -71,6 +72,7 @@ export function useScrollStage(): ScrollStageController {
   const cueInnerRef = useRef<HTMLDivElement | null>(null);
   const ctaSubRef = useRef<HTMLSpanElement | null>(null);
   const ctaLinkRef = useRef<HTMLAnchorElement | null>(null);
+  const glowRef = useRef<HTMLDivElement | null>(null);
 
   const elementsRef = useRef<Map<LayerId, HTMLElement>>(new Map());
   const layersRef = useRef<Record<LayerId, LayerConfig>>(createInitialLayers());
@@ -160,7 +162,10 @@ export function useScrollStage(): ScrollStageController {
 
     const lenis = lenisRef.current;
     if (lenis && !reduceRef.current) {
+      const navEl = document.getElementById('nav');
+      const offset = -((navEl ? navEl.getBoundingClientRect().bottom : 72) + 8);
       lenis.scrollTo(targetEl, {
+        offset,
         duration: 1.0,
         easing: ease,
         force: true,
@@ -264,7 +269,15 @@ export function useScrollStage(): ScrollStageController {
       lastPRef.current = -1;
     };
 
+    const coarseMq = window.matchMedia('(pointer: coarse)');
+    const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Assigned once the rAF loop exists; wakes it after it went to sleep off-stage.
+    let wake: () => void = () => {};
+    let started = false;
+
     const settle = () => {
+      // Touch-first devices keep free, unsnapped scrolling.
+      if (coarseMq.matches) return;
       // On portrait/mobile, keep animation strictly bound to scroll without auto-snapping jumps
       if (metricsRef.current?.port) return;
       if (programmaticRef.current || isTouching) return;
@@ -277,6 +290,7 @@ export function useScrollStage(): ScrollStageController {
     };
 
     const onScroll = () => {
+      wake();
       const y = window.scrollY;
       if (y !== prevYRef.current) {
         dirRef.current = y > prevYRef.current ? 1 : -1;
@@ -288,6 +302,7 @@ export function useScrollStage(): ScrollStageController {
     };
 
     const onTouchStart = () => {
+      wake();
       isTouchDevice = true;
       isTouching = true;
       if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
@@ -301,6 +316,7 @@ export function useScrollStage(): ScrollStageController {
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
+      wake();
       if (document.querySelector('[role="dialog"]')) return;
       const targetTag = (e.target as HTMLElement | null)?.tagName;
       if (targetTag && ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(targetTag)) return;
@@ -340,7 +356,10 @@ export function useScrollStage(): ScrollStageController {
       }
     };
 
+    const onWake = () => wake();
+
     const onResize = () => {
+      wake();
       // Ignore mobile browser URL bar show/hide height fluctuations to prevent scroll jitter
       if (window.innerWidth === lastWRef.current && Math.abs(window.innerHeight - lastH) < 180) {
         return;
@@ -363,6 +382,27 @@ export function useScrollStage(): ScrollStageController {
     window.addEventListener('touchcancel', onTouchEnd, { passive: true });
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize);
+    window.addEventListener('wheel', onWake, { passive: true });
+
+    const createLenis = () =>
+      new Lenis({
+        lerp: 0.1,
+        smoothWheel: true,
+        syncTouch: false,
+      });
+
+    const onReduceChange = () => {
+      reduceRef.current = reduceMq.matches;
+      if (reduceMq.matches) {
+        lenisRef.current?.destroy();
+        lenisRef.current = null;
+      } else if (started && !lenisRef.current) {
+        lenisRef.current = createLenis();
+      }
+      lastPRef.current = -1;
+      wake();
+    };
+    reduceMq.addEventListener('change', onReduceChange);
 
     setTrack();
     window.scrollTo(0, 0);
@@ -378,7 +418,19 @@ export function useScrollStage(): ScrollStageController {
     const init = async () => {
       try {
         if (document.fonts) {
-          await document.fonts.load('20px Forum').catch(() => {});
+          const timedOut = await Promise.race([
+            document.fonts.ready.then(() => false),
+            new Promise<boolean>((resolve) => setTimeout(() => resolve(true), 1800)),
+          ]);
+          if (timedOut) {
+            // Fonts are late: re-measure .tx layers once they finish loading.
+            void document.fonts.ready.then(() => {
+              if (!cancelled) {
+                build();
+                wake();
+              }
+            });
+          }
         }
       } catch {
         // Ignore font load errors
@@ -389,12 +441,9 @@ export function useScrollStage(): ScrollStageController {
       stageRef.current?.classList.add('rdy');
 
       if (!reduceRef.current) {
-        lenisRef.current = new Lenis({
-          lerp: 0.1,
-          smoothWheel: true,
-          syncTouch: false,
-        });
+        lenisRef.current = createLenis();
       }
+      started = true;
 
       if (statesRef.current && metricsRef.current) {
         const initP = reduceRef.current ? Math.round(curP()) : curP();
@@ -405,6 +454,7 @@ export function useScrollStage(): ScrollStageController {
           elementsRef.current,
           metricsRef.current,
           cueInnerRef.current,
+          glowRef.current,
         );
       }
 
@@ -414,8 +464,10 @@ export function useScrollStage(): ScrollStageController {
       let smoothP = curP();
       let prevT = performance.now();
 
+      let running = true;
       const raf = (t: number) => {
         if (cancelled) return;
+        rafId = 0;
         lenisRef.current?.raf(t);
         const dt = Math.min(0.05, Math.max(0.001, (t - prevT) / 1000));
         prevT = t;
@@ -443,8 +495,23 @@ export function useScrollStage(): ScrollStageController {
             elementsRef.current,
             metricsRef.current,
             cueInnerRef.current,
+            glowRef.current,
           );
         }
+
+        // Past the scroll track the stage is static: sleep until scroll/input wakes the loop.
+        const offStage =
+          window.scrollY > lastStateRef.current * stepRef.current + window.innerHeight;
+        if (offStage && !lenisRef.current?.isScrolling && smoothP === targetP) {
+          running = false;
+          return;
+        }
+        rafId = requestAnimationFrame(raf);
+      };
+      wake = () => {
+        if (cancelled || running) return;
+        running = true;
+        prevT = performance.now();
         rafId = requestAnimationFrame(raf);
       };
       rafId = requestAnimationFrame(raf);
@@ -464,6 +531,8 @@ export function useScrollStage(): ScrollStageController {
       window.removeEventListener('touchcancel', onTouchEnd);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('wheel', onWake);
+      reduceMq.removeEventListener('change', onReduceChange);
       lenisRef.current?.destroy();
       lenisRef.current = null;
     };
@@ -475,6 +544,7 @@ export function useScrollStage(): ScrollStageController {
     cueInnerRef,
     ctaSubRef,
     ctaLinkRef,
+    glowRef,
     registerLayer,
     goTo,
     scrollToSection,
