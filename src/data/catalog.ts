@@ -4,6 +4,8 @@ export interface ProductVariant {
   price: number;
   note?: string;
   badge?: string;
+  image?: string;
+  imageAlt?: string;
 }
 
 export interface CatalogProduct {
@@ -36,14 +38,37 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     description:
       'Ароматна нерафінована олія гарячого віджиму з добірного насіння золотого та темного льону. Насичений горіховий смак і теплий бурштиновий відтінок — тиснемо свіжими партіями під замовлення. Багата на незамінні жирні кислоти Омега-3, Омега-6 та Омега-9, вітамін Е і природні антиоксиданти для підтримки серця, травлення та краси шкіри.',
     badge: 'Хіт продажів',
-    image: '/media/clips/bottle.webp',
-    imageAlt: 'Розлив свіжої крафтової лляної олії у пляшку',
-    imageWidth: 720,
-    imageHeight: 1280,
+    image: '/media/clips/bottle2.jpeg',
+    imageAlt: 'Пляшка крафтової лляної олії гарячого віджиму поруч із пучком льону та свічкою',
+    imageWidth: 1512,
+    imageHeight: 2688,
     variants: [
-      { id: '250ml', label: '250 мл', price: 150, note: 'На пробу', badge: 'Хіт продажів' },
-      { id: '500ml', label: '500 мл', price: 280, note: 'Сімейний формат' },
-      { id: '1l', label: '1 л', price: 500, note: 'Вигідний об’єм', badge: 'Вигідна ціна' },
+      {
+        id: '250ml',
+        label: '250 мл',
+        price: 150,
+        note: 'На пробу',
+        badge: 'Хіт продажів',
+        image: '/media/clips/bottle2.jpeg',
+        imageAlt: 'Пляшка крафтової лляної олії гарячого віджиму 250 мл поруч із пучком льону та свічкою',
+      },
+      {
+        id: '500ml',
+        label: '500 мл',
+        price: 280,
+        note: 'Сімейний формат',
+        image: '/media/clips/bottle0.5.jpeg',
+        imageAlt: 'Пляшка крафтової лляної олії гарячого віджиму 500 мл поруч із пучком льону та свічкою',
+      },
+      {
+        id: '1l',
+        label: '1 л',
+        price: 500,
+        note: 'Вигідний об’єм',
+        badge: 'Вигідна ціна',
+        image: '/media/clips/bottle1.jpeg',
+        imageAlt: 'Пляшка крафтової лляної олії гарячого віджиму 1 л поруч із пучком льону та свічкою',
+      },
     ],
   },
   {

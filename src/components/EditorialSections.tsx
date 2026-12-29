@@ -49,18 +49,22 @@ function CatalogProductCard({
   const [imgLoaded, setImgLoaded] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
-  useEffect(() => {
-    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
-      setImgLoaded(true);
-    }
-  }, [product.image]);
-
   const activeVariant =
     product.variants.find((v) => v.id === selectedVariantId) ?? product.variants[0];
+  const activeImage = activeVariant.image ?? product.image;
+  const activeImageAlt = activeVariant.imageAlt ?? product.imageAlt;
   const activeBadge = activeVariant.badge ?? (featured ? undefined : product.badge);
   const subtitleText = activeVariant.note
     ? `${activeVariant.label} · ${activeVariant.note}`
     : `${activeVariant.label} · ${product.subtitle}`;
+
+  useEffect(() => {
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setImgLoaded(true);
+    } else {
+      setImgLoaded(false);
+    }
+  }, [activeImage]);
 
   return (
     <article
@@ -80,8 +84,8 @@ function CatalogProductCard({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={imgRef}
-          src={product.image}
-          alt={product.imageAlt}
+          src={activeImage}
+          alt={activeImageAlt}
           width={product.imageWidth}
           height={product.imageHeight}
           loading="lazy"

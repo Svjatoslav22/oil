@@ -80,6 +80,7 @@ const FRAMES: Frame[] = [
     title: 'Готова олія',
     detail: 'Льон, колоски й олія з цього врожаю.',
     image: '/media/clips/product-2.webp',
+    video: '/media/clips/pouringOil.mp4',
     alt: 'Пляшки лляної олії серед льону та колосків',
     tall: true,
   },
