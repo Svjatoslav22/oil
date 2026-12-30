@@ -1,7 +1,14 @@
 import { randomBytes } from 'node:crypto';
 import { NextResponse } from 'next/server';
+import {
+  getClientFingerprint,
+  orderRateLimiter,
+  readJsonWithLimit,
+} from '@/lib/http';
 import { formatOrderMessage, parseOrder } from '@/lib/order';
 import { getSupabaseAdminClient } from '@/lib/supabase/server';
+
+const MAX_ORDER_BODY_BYTES = 16_384;
 
 interface TelegramSendResponse {
   ok?: boolean;
@@ -11,14 +18,24 @@ interface TelegramSendResponse {
 }
 
 export async function POST(request: Request) {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'invalid' }, { status: 400 });
+  const clientFingerprint = getClientFingerprint(request);
+  const rateLimit = orderRateLimiter.check(clientFingerprint);
+  if (rateLimit.limited) {
+    return NextResponse.json(
+      { error: 'rate_limited' },
+      {
+        status: 429,
+        headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) },
+      },
+    );
   }
 
-  const order = parseOrder(body);
+  const bodyResult = await readJsonWithLimit(request, MAX_ORDER_BODY_BYTES);
+  if (!bodyResult.ok) {
+    return NextResponse.json({ error: bodyResult.error }, { status: bodyResult.status });
+  }
+
+  const order = parseOrder(bodyResult.data);
   if (!order) {
     return NextResponse.json({ error: 'invalid' }, { status: 400 });
   }
@@ -29,6 +46,9 @@ export async function POST(request: Request) {
     console.error('Orders: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not set');
     return NextResponse.json({ error: 'not_configured' }, { status: 503 });
   }
+
+  // Record only after validation and configuration checks pass so 400/413/503 do not consume quota.
+  orderRateLimiter.record(clientFingerprint);
 
   // Timestamp + random suffix prevents same-millisecond collisions while matching ^LL-[A-Z0-9]+$.
   const orderNumber = `LL-${Date.now().toString(36).slice(-6).toUpperCase()}${randomBytes(2).toString('hex').toUpperCase()}`;

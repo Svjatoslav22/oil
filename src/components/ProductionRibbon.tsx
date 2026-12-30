@@ -229,7 +229,7 @@ export function ProductionRibbon() {
     >
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-end justify-between gap-4 px-5 sm:px-8 lg:px-12">
         <div>
-          <p className="text-sm tracking-[0.01em] text-[#dca044]">Виробництво · 01—06</p>
+          <p className="text-sm tracking-[0.01em] text-[#dca044]">Виробництво · 01—07</p>
           <h2
             id="production-heading"
             className="mt-2 text-[clamp(2rem,4.4vw,3.5rem)] leading-[1] text-balance"

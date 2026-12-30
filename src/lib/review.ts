@@ -11,15 +11,24 @@ export interface ReviewInput {
   text: string;
 }
 
+const CONTROL_AND_BIDI_PATTERN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g;
+
 function cleanText(value: unknown, max: number): string {
-  return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, max) : '';
+  if (typeof value !== 'string') return '';
+  // Cap raw input before running regexes to avoid unnecessary work on oversized strings.
+  const bounded = value.slice(0, max * 4);
+  return bounded
+    .replace(CONTROL_AND_BIDI_PATTERN, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
 }
 
 const ALLOWED_PRODUCTS = new Set(CATALOG_PRODUCTS.map((p) => p.name));
 
 /** Validates an untrusted review submission. Returns null if invalid. */
 export function parseReview(body: unknown): ReviewInput | null {
-  if (!body || typeof body !== 'object') return null;
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const data = body as Record<string, unknown>;
 
   const author = cleanText(data.author, 60);

@@ -1,6 +1,10 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database.types';
 
+if (typeof window !== 'undefined') {
+  throw new Error('Supabase server clients must only be imported in server code.');
+}
+
 export type TypedSupabaseClient = SupabaseClient<Database>;
 
 const CLIENT_OPTIONS = {

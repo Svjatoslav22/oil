@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { CATALOG_PRODUCTS } from '@/data/catalog';
 import { INITIAL_REVIEWS, type Review } from '@/data/reviews';
 
@@ -16,6 +16,46 @@ function formatReviewDate(isoDate: string): string {
   }).format(parsed);
 }
 
+/** Genitive case after "На основі": 1 відгуку, 2+/11–14 відгуків. */
+function pluralizeReviews(count: number): string {
+  const mod100 = Math.abs(count) % 100;
+  const mod10 = mod100 % 10;
+  if (mod100 !== 11 && mod10 === 1) return 'відгуку';
+  return 'відгуків';
+}
+
+function parseStoredReview(raw: string): Review | null {
+  const parsed = JSON.parse(raw) as unknown;
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+  const item = parsed as Record<string, unknown>;
+
+  if (
+    typeof item.id !== 'string' ||
+    typeof item.author !== 'string' ||
+    typeof item.text !== 'string' ||
+    typeof item.date !== 'string' ||
+    typeof item.rating !== 'number' ||
+    !Number.isInteger(item.rating) ||
+    item.rating < 1 ||
+    item.rating > 5
+  ) {
+    return null;
+  }
+
+  if (item.city !== undefined && typeof item.city !== 'string') return null;
+  if (item.product !== undefined && typeof item.product !== 'string') return null;
+
+  return {
+    id: item.id,
+    author: item.author,
+    ...(item.city ? { city: item.city } : {}),
+    rating: item.rating,
+    ...(item.product ? { product: item.product } : {}),
+    text: item.text,
+    date: item.date,
+  };
+}
+
 function StarRow({ rating }: { rating: number }) {
   return (
     <div className="flex items-center gap-0.5 text-[#8c520c]" aria-label={`Оцінка ${rating} з 5`}>
@@ -28,10 +68,17 @@ function StarRow({ rating }: { rating: number }) {
   );
 }
 
+interface ReviewFormErrors {
+  author?: string;
+  text?: string;
+}
+
 export function ReviewsSection() {
   const [reviews, setReviews] = useState<Review[]>(INITIAL_REVIEWS);
   const [userReview, setUserReview] = useState<Review | null>(null);
   const [alreadySubmitted, setAlreadySubmitted] = useState(false);
+  const [checkingStatus, setCheckingStatus] = useState(true);
+  const [conflictMsg, setConflictMsg] = useState<string | null>(null);
 
   const [author, setAuthor] = useState('');
   const [city, setCity] = useState('');
@@ -39,24 +86,20 @@ export function ReviewsSection() {
   const [rating, setRating] = useState(5);
   const [text, setText] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<ReviewFormErrors>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const baseId = useId();
+  const authorErrorId = `${baseId}-author-error`;
+  const textErrorId = `${baseId}-text-error`;
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved) as Partial<Review>;
-        if (
-          parsed &&
-          typeof parsed.id === 'string' &&
-          typeof parsed.author === 'string' &&
-          typeof parsed.text === 'string' &&
-          typeof parsed.date === 'string' &&
-          typeof parsed.rating === 'number' &&
-          parsed.rating >= 1 &&
-          parsed.rating <= 5
-        ) {
-          setUserReview(parsed as Review);
+        const parsed = parseStoredReview(saved);
+        if (parsed) {
+          setUserReview(parsed);
           setAlreadySubmitted(true);
         }
       }
@@ -77,7 +120,10 @@ export function ReviewsSection() {
         }
       })
       .catch(() => {
-        // Non-critical check; server still enforces the 1-review cookie on POST.
+        // Non-critical check; server still enforces cookie and IP cooldown on POST.
+      })
+      .finally(() => {
+        if (!cancelled) setCheckingStatus(false);
       });
 
     return () => {
@@ -91,24 +137,33 @@ export function ReviewsSection() {
       : reviews;
   const averageRating =
     allReviews.reduce((sum, item) => sum + item.rating, 0) / Math.max(1, allReviews.length);
+  const trimmedTextLength = text.trim().length;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (alreadySubmitted || submitting) return;
+    if (alreadySubmitted || submitting || checkingStatus) return;
 
     const cleanAuthor = author.trim();
     const cleanText = text.trim();
+    const nextErrors: ReviewFormErrors = {};
+
     if (cleanAuthor.length < 2) {
-      setErrorMsg('Вкажіть ваше ім’я (щонайменше 2 символи).');
-      return;
+      nextErrors.author = 'Вкажіть ваше ім’я (щонайменше 2 символи).';
     }
     if (cleanText.length < 10) {
-      setErrorMsg('Напишіть хоча б кілька слів у відгуку (від 10 символів).');
+      nextErrors.text = 'Напишіть хоча б кілька слів у відгуку (від 10 символів).';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setErrorMsg(null);
       return;
     }
 
     setSubmitting(true);
+    setFieldErrors({});
     setErrorMsg(null);
+    setConflictMsg(null);
 
     try {
       const res = await fetch('/api/reviews', {
@@ -124,8 +179,13 @@ export function ReviewsSection() {
       });
 
       if (res.status === 409) {
+        setConflictMsg('Ви вже залишали відгук — можна залишити лише 1 відгук.');
         setAlreadySubmitted(true);
-        setErrorMsg('Ви вже залишали відгук — можна залишити лише 1 відгук.');
+        return;
+      }
+
+      if (res.status === 429) {
+        setErrorMsg('Забагато спроб. Будь ласка, спробуйте ще раз трохи пізніше.');
         return;
       }
 
@@ -178,7 +238,9 @@ export function ReviewsSection() {
               </span>
               <div className="text-sm text-[#5c3322]">
                 <StarRow rating={Math.round(averageRating)} />
-                <p className="mt-0.5 tabular-nums">На основі {allReviews.length} відгуків</p>
+                <p className="mt-0.5 tabular-nums">
+                  На основі {allReviews.length} {pluralizeReviews(allReviews.length)}
+                </p>
               </div>
             </div>
           </div>
@@ -229,16 +291,25 @@ export function ReviewsSection() {
 
         {/* Leave a review block (strictly max 1 per person) */}
         <div className="reveal-block mt-10 rounded-[20px] border border-[#421e12]/16 bg-[#fbf3ec] p-6 sm:p-8 md:mt-14">
-          {alreadySubmitted ? (
-            <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+          {checkingStatus && !alreadySubmitted ? (
+            <div role="status" aria-live="polite" className="py-4 text-base text-[#5c3322]">
+              Перевіряємо можливість залишити відгук…
+            </div>
+          ) : alreadySubmitted ? (
+            <div
+              role={conflictMsg ? 'alert' : 'status'}
+              className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center"
+            >
               <div>
-                <p className="text-sm tracking-[0.01em] text-[#8c520c]">Дякуємо за відгук</p>
+                <p className="text-sm tracking-[0.01em] text-[#8c520c]">
+                  {conflictMsg ? 'Повторний відгук' : 'Дякуємо за відгук'}
+                </p>
                 <h3 className="mt-1 text-2xl text-[#421e12] md:text-3xl">
                   Ви вже залишили свій відгук
                 </h3>
                 <p className="mt-2 max-w-prose text-base text-[#5c3322]">
-                  Щоб відгуки залишалися чесними, кожен покупець може залишити не більше одного
-                  відгуку.
+                  {conflictMsg ??
+                    'Щоб відгуки залишалися чесними, кожен покупець може залишити не більше одного відгуку.'}
                 </p>
               </div>
               <span className="rounded-[8px] border border-[#8c520c]/35 bg-[#efe0ce]/70 px-4 py-2 text-sm text-[#421e12]">
@@ -296,10 +367,22 @@ export function ReviewsSection() {
                     minLength={2}
                     maxLength={60}
                     value={author}
-                    onChange={(e) => setAuthor(e.target.value)}
+                    aria-invalid={Boolean(fieldErrors.author)}
+                    aria-describedby={fieldErrors.author ? authorErrorId : undefined}
+                    onChange={(e) => {
+                      setAuthor(e.target.value);
+                      if (fieldErrors.author) {
+                        setFieldErrors((prev) => ({ ...prev, author: undefined }));
+                      }
+                    }}
                     placeholder="Наприклад, Олена"
                     className="mt-1.5 w-full rounded-[10px] border border-[#421e12]/22 bg-[#f8efe5] px-4 py-3 text-base text-[#421e12] placeholder:text-[#5c3322]/55 focus:border-[#8c520c] focus:outline-none"
                   />
+                  {fieldErrors.author && (
+                    <span id={authorErrorId} role="alert" className="mt-1 block text-sm text-[#a6341b]">
+                      {fieldErrors.author}
+                    </span>
+                  )}
                 </label>
 
                 <label className="block">
@@ -333,7 +416,9 @@ export function ReviewsSection() {
               <label className="block">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm tracking-[0.01em] text-[#5c3322]">Ваш відгук *</span>
-                  <span className="text-xs text-[#5c3322]/80 tabular-nums">{text.length} / 600</span>
+                  <span className="text-xs text-[#5c3322]/80 tabular-nums">
+                    {trimmedTextLength} / 600
+                  </span>
                 </div>
                 <textarea
                   required
@@ -341,10 +426,22 @@ export function ReviewsSection() {
                   maxLength={600}
                   rows={3}
                   value={text}
-                  onChange={(e) => setText(e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.text)}
+                  aria-describedby={fieldErrors.text ? textErrorId : undefined}
+                  onChange={(e) => {
+                    setText(e.target.value);
+                    if (fieldErrors.text) {
+                      setFieldErrors((prev) => ({ ...prev, text: undefined }));
+                    }
+                  }}
                   placeholder="Розкажіть про смак, аромат або доставку..."
                   className="mt-1.5 w-full rounded-[10px] border border-[#421e12]/22 bg-[#f8efe5] px-4 py-3 text-base text-[#421e12] placeholder:text-[#5c3322]/55 focus:border-[#8c520c] focus:outline-none"
                 />
+                {fieldErrors.text && (
+                  <span id={textErrorId} role="alert" className="mt-1 block text-sm text-[#a6341b]">
+                    {fieldErrors.text}
+                  </span>
+                )}
               </label>
 
               {errorMsg && (

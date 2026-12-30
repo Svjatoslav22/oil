@@ -1,12 +1,19 @@
 import { NextResponse } from 'next/server';
 import type { Review } from '@/data/reviews';
 import {
+  getClientFingerprint,
+  readJsonWithLimit,
+  reviewCooldownLimiter,
+} from '@/lib/http';
+import {
   buildReviewRecord,
   formatReviewMessage,
   parseReview,
   REVIEW_COOKIE_NAME,
 } from '@/lib/review';
 import { getSupabaseAdminClient, getSupabasePublicClient } from '@/lib/supabase/server';
+
+const MAX_REVIEW_BODY_BYTES = 16_384;
 
 function hasReviewedCookie(request: Request): boolean {
   const cookieHeader = request.headers.get('cookie') ?? '';
@@ -37,7 +44,8 @@ function mapReviewRow(row: {
 
 export async function GET(request: Request) {
   const alreadySubmitted = hasReviewedCookie(request);
-  const supabase = getSupabasePublicClient() ?? getSupabaseAdminClient();
+  // Least privilege: unauthenticated GET must only use the RLS-enforced public client.
+  const supabase = getSupabasePublicClient();
 
   if (supabase) {
     try {
@@ -75,18 +83,17 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (hasReviewedCookie(request)) {
+  const clientFingerprint = getClientFingerprint(request);
+  if (hasReviewedCookie(request) || reviewCooldownLimiter.check(clientFingerprint).limited) {
     return NextResponse.json({ error: 'already_submitted' }, { status: 409 });
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'invalid' }, { status: 400 });
+  const bodyResult = await readJsonWithLimit(request, MAX_REVIEW_BODY_BYTES);
+  if (!bodyResult.ok) {
+    return NextResponse.json({ error: bodyResult.error }, { status: bodyResult.status });
   }
 
-  const parsed = parseReview(body);
+  const parsed = parseReview(bodyResult.data);
   if (!parsed) {
     return NextResponse.json({ error: 'invalid' }, { status: 400 });
   }
@@ -122,6 +129,9 @@ export async function POST(request: Request) {
   } else {
     review = buildReviewRecord(parsed);
   }
+
+  // Record the 24h per-IP cooldown only after validation and persistence succeed (201 path).
+  reviewCooldownLimiter.record(clientFingerprint);
 
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;

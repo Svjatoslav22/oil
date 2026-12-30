@@ -1,6 +1,10 @@
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
+import { readJsonWithLimit } from '@/lib/http';
 import { getSupabaseAdminClient } from '@/lib/supabase/server';
+
+const MAX_WEBHOOK_BODY_BYTES = 65_536;
+const PENDING_STATUS_LINE = /\nСтатус: Очікує підтвердження$/;
 
 interface TelegramCallbackQuery {
   id: string;
@@ -62,13 +66,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
 
-  let update: TelegramUpdate;
-  try {
-    update = (await request.json()) as TelegramUpdate;
-  } catch {
+  const bodyResult = await readJsonWithLimit(request, MAX_WEBHOOK_BODY_BYTES);
+  if (!bodyResult.ok) {
+    if (bodyResult.status === 413) {
+      return NextResponse.json({ error: bodyResult.error }, { status: 413 });
+    }
     return NextResponse.json({ ok: true });
   }
 
+  const update = (bodyResult.data ?? {}) as TelegramUpdate;
   const query = update.callback_query;
   if (!query?.id || !query.data || !query.message?.chat) {
     return NextResponse.json({ ok: true });
@@ -133,6 +139,8 @@ export async function POST(request: Request) {
         if (existing?.status === 'approved' || existing?.status === 'rejected') {
           effectiveStatus = existing.status;
           alreadyProcessed = true;
+        } else if (!existing) {
+          console.warn('Telegram webhook: order not found in Supabase:', orderNumber);
         }
       }
     } catch (error) {
@@ -157,8 +165,8 @@ export async function POST(request: Request) {
       : `Замовлення ${orderNumber} відхилено`;
 
   const originalText = query.message.text ?? `Замовлення ${orderNumber}`;
-  const updatedText = originalText.includes('Статус:')
-    ? originalText.replace(/Статус:.*$/, `Статус: ${statusLabel}`)
+  const updatedText = PENDING_STATUS_LINE.test(originalText)
+    ? originalText.replace(PENDING_STATUS_LINE, `\nСтатус: ${statusLabel}`)
     : `${originalText}\n\nСтатус: ${statusLabel}`;
 
   await Promise.all([

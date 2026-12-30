@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { CATALOG_PRODUCTS, type CartItem } from '@/data/catalog';
 
 interface OrderDrawerProps {
@@ -18,6 +18,9 @@ interface FormErrors {
   phone?: string;
   city?: string;
 }
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function OrderDrawer({
   open,
@@ -42,11 +45,25 @@ export function OrderDrawer({
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
   const baseId = useId();
   const nameId = `${baseId}-name`;
   const phoneId = `${baseId}-phone`;
   const cityId = `${baseId}-city`;
   const commentId = `${baseId}-comment`;
+  const nameErrorId = `${baseId}-name-error`;
+  const phoneErrorId = `${baseId}-phone-error`;
+  const cityErrorId = `${baseId}-city-error`;
+
+  const handleResetAndClose = useCallback(() => {
+    setSubmittedOrder(null);
+    setErrors({});
+    setSendError('');
+    onCloseRef.current();
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -58,7 +75,36 @@ export function OrderDrawer({
     document.body.style.overflow = 'hidden';
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        handleResetAndClose();
+        return;
+      }
+
+      if (e.key === 'Tab' && panelRef.current) {
+        const focusable = Array.from(
+          panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusable.length === 0) {
+          e.preventDefault();
+          panelRef.current.focus();
+          return;
+        }
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (e.shiftKey) {
+          if (!active || active === first || active === panelRef.current) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (active === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
@@ -67,7 +113,7 @@ export function OrderDrawer({
       window.removeEventListener('keydown', onKeyDown);
       if (previouslyFocused && document.contains(previouslyFocused)) previouslyFocused.focus();
     };
-  }, [open, onClose]);
+  }, [open, handleResetAndClose]);
 
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
@@ -76,8 +122,13 @@ export function OrderDrawer({
     if (name.trim().length < 2) {
       nextErrors.name = 'Вкажіть ваше ім’я';
     }
-    const digits = phone.replace(/\D/g, '');
-    if (digits.length < 10 || digits.length > 13) {
+    const cleanPhone = phone.trim();
+    const digits = cleanPhone.replace(/\D/g, '');
+    if (
+      !/^[+\d\s\-()]{10,30}$/.test(cleanPhone) ||
+      digits.length < 10 ||
+      digits.length > 13
+    ) {
       nextErrors.phone = 'Введіть коректний номер телефону (напр. +380 67 123 45 67)';
     }
     if (city.trim().length < 2) {
@@ -110,7 +161,22 @@ export function OrderDrawer({
           })),
         }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        if (res.status === 429) {
+          setSendError('Забагато замовлень за короткий час. Спробуйте ще раз через кілька хвилин.');
+          return;
+        }
+        if (res.status === 400 || res.status === 413) {
+          setSendError('Перевірте правильність заповнених полів і спробуйте ще раз.');
+          return;
+        }
+        if (res.status === 502 || res.status === 503) {
+          setSendError('Сервіс прийому замовлень тимчасово недоступний. Спробуйте пізніше або зателефонуйте нам.');
+          return;
+        }
+        setSendError('Замовлення не надіслано. Спробуйте ще раз.');
+        return;
+      }
       const data: { orderNumber: string; total: number } = await res.json();
       setSubmittedOrder({
         orderNumber: data.orderNumber,
@@ -126,13 +192,6 @@ export function OrderDrawer({
     } finally {
       setSending(false);
     }
-  };
-
-  const handleResetAndClose = () => {
-    setSubmittedOrder(null);
-    setErrors({});
-    setSendError('');
-    onClose();
   };
 
   if (!open) return null;
@@ -280,12 +339,16 @@ export function OrderDrawer({
                     autoComplete="name"
                     value={name}
                     aria-invalid={Boolean(errors.name)}
-                    onChange={(e) => setName(e.target.value)}
+                    aria-describedby={errors.name ? nameErrorId : undefined}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                    }}
                     placeholder="Ваше ім’я та прізвище"
                     className="w-full rounded-[10px] border border-[#421e12]/55 bg-[#fff8f0] px-4 py-3 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
                   />
                   {errors.name && (
-                    <p role="alert" className="mt-1 text-sm text-[#9e2a12]">
+                    <p id={nameErrorId} role="alert" className="mt-1 text-sm text-[#9e2a12]">
                       Помилка: {errors.name}
                     </p>
                   )}
@@ -302,12 +365,16 @@ export function OrderDrawer({
                     inputMode="tel"
                     value={phone}
                     aria-invalid={Boolean(errors.phone)}
-                    onChange={(e) => setPhone(e.target.value)}
+                    aria-describedby={errors.phone ? phoneErrorId : undefined}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
+                    }}
                     placeholder="+380 67 123 45 67"
                     className="w-full rounded-[10px] border border-[#421e12]/55 bg-[#fff8f0] px-4 py-3 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
                   />
                   {errors.phone && (
-                    <p role="alert" className="mt-1 text-sm text-[#9e2a12]">
+                    <p id={phoneErrorId} role="alert" className="mt-1 text-sm text-[#9e2a12]">
                       Помилка: {errors.phone}
                     </p>
                   )}
@@ -323,12 +390,16 @@ export function OrderDrawer({
                     autoComplete="address-level2"
                     value={city}
                     aria-invalid={Boolean(errors.city)}
-                    onChange={(e) => setCity(e.target.value)}
+                    aria-describedby={errors.city ? cityErrorId : undefined}
+                    onChange={(e) => {
+                      setCity(e.target.value);
+                      if (errors.city) setErrors((prev) => ({ ...prev, city: undefined }));
+                    }}
                     placeholder="Ваше місто або населений пункт"
                     className="w-full rounded-[10px] border border-[#421e12]/55 bg-[#fff8f0] px-4 py-3 text-lg text-[#421e12] outline-none transition-colors focus:border-[#8c520c]"
                   />
                   {errors.city && (
-                    <p role="alert" className="mt-1 text-sm text-[#9e2a12]">
+                    <p id={cityErrorId} role="alert" className="mt-1 text-sm text-[#9e2a12]">
                       Помилка: {errors.city}
                     </p>
                   )}
@@ -341,6 +412,7 @@ export function OrderDrawer({
                   <textarea
                     id={commentId}
                     rows={2}
+                    maxLength={500}
                     autoComplete="off"
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}

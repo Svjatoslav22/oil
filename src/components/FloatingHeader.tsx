@@ -12,7 +12,7 @@ interface FloatingHeaderProps {
 const NAV_LINKS = [
   { id: 'production', label: 'Виробництво' },
   { id: 'catalog', label: 'Каталог' },
-  // { id: 'reviews', label: 'Відгуки' },
+  { id: 'reviews', label: 'Відгуки' },
   { id: 'contacts', label: 'Контакти' },
 ] as const;
 
@@ -123,11 +123,16 @@ export function FloatingHeader({
         ref={menuRef}
         className={menuOpen ? 'open' : undefined}
         aria-hidden={!menuOpen}
+        inert={!menuOpen}
       >
         {NAV_LINKS.map((link, idx) => (
           <div key={link.id}>
             {idx > 0 && <span className="m-div" />}
-            <a href={`#${link.id}`} onClick={(e) => handleLinkClick(e, link.id)}>
+            <a
+              href={`#${link.id}`}
+              tabIndex={menuOpen ? undefined : -1}
+              onClick={(e) => handleLinkClick(e, link.id)}
+            >
               {link.label}
             </a>
           </div>

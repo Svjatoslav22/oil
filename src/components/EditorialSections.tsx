@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ProductionRibbon } from '@/components/ProductionRibbon';
-// import { ReviewsSection } from '@/components/ReviewsSection';
+import { ReviewsSection } from '@/components/ReviewsSection';
 import { CATALOG_PRODUCTS, type CatalogProduct, type ProductVariant } from '@/data/catalog';
 
 interface EditorialSectionsProps {
@@ -463,7 +463,7 @@ export function EditorialSections({
         </div>
       </section>
 
-      {/* <ReviewsSection /> */}
+      <ReviewsSection />
 
       {/* #faq — native disclosure list, answers repeat only facts stated elsewhere on the page */}
       <section
@@ -617,7 +617,7 @@ export function EditorialSections({
               >
                 Каталог
               </a>
-              {/* <a
+              <a
                 href="#reviews"
                 onClick={(e) => {
                   e.preventDefault();
@@ -626,7 +626,7 @@ export function EditorialSections({
                 className="transition-colors hover:text-[#dca044]"
               >
                 Відгуки
-              </a> */}
+              </a>
             </nav>
 
             <span>Зроблено в Україні</span>
