@@ -16,6 +16,10 @@ describe('POST /api/telegram/webhook', () => {
     process.env.TELEGRAM_BOT_TOKEN = 'test-bot-token';
     process.env.TELEGRAM_CHAT_ID = '123456';
     process.env.TELEGRAM_WEBHOOK_SECRET = 'test-secret';
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    delete process.env.SUPABASE_SECRET_KEY;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     fetchCalls = [];
 
     globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
@@ -40,6 +44,18 @@ describe('POST /api/telegram/webhook', () => {
     const res = await POST(req);
     assert.equal(res.status, 503);
     assert.deepEqual(await res.json(), { error: 'not_configured' });
+  });
+
+  it('returns 503 when TELEGRAM_WEBHOOK_SECRET is missing (fail-closed)', async () => {
+    delete process.env.TELEGRAM_WEBHOOK_SECRET;
+    const req = new Request('http://localhost/api/telegram/webhook', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+    const res = await POST(req);
+    assert.equal(res.status, 503);
+    assert.deepEqual(await res.json(), { error: 'not_configured' });
+    assert.equal(fetchCalls.length, 0);
   });
 
   it('returns 401 when webhook secret header does not match', async () => {

@@ -1,4 +1,6 @@
+import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
+import { getSupabaseAdminClient } from '@/lib/supabase/server';
 
 interface TelegramCallbackQuery {
   id: string;
@@ -6,7 +8,7 @@ interface TelegramCallbackQuery {
   message?: {
     message_id: number;
     text?: string;
-    chat: {
+    chat?: {
       id: number | string;
     };
   };
@@ -18,15 +20,31 @@ interface TelegramUpdate {
 
 const ACTION_PATTERN = /^(approve|reject):(LL-[A-Z0-9]+)$/;
 
+function secretsMatch(expected: string, actual: string | null): boolean {
+  if (!actual) return false;
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(actual, 'utf8');
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+}
+
 async function callTelegram(token: string, method: string, payload: Record<string, unknown>) {
-  const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!res.ok) {
-    console.error(`Telegram webhook: ${method} responded with ${res.status}`);
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) {
+      console.error(`Telegram webhook: ${method} responded with ${res.status}`);
+    }
+  } catch (error) {
+    // Log only error.name so the Telegram bot token in the request URL is never exposed.
+    console.error(
+      `Telegram webhook: ${method} failed:`,
+      error instanceof Error ? error.name : 'unknown',
+    );
   }
 }
 
@@ -35,15 +53,13 @@ export async function POST(request: Request) {
   const allowedChatId = process.env.TELEGRAM_CHAT_ID;
   const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
 
-  if (!token || !allowedChatId) {
+  if (!token || !allowedChatId || !webhookSecret) {
     return NextResponse.json({ error: 'not_configured' }, { status: 503 });
   }
 
-  if (webhookSecret) {
-    const headerSecret = request.headers.get('x-telegram-bot-api-secret-token');
-    if (headerSecret !== webhookSecret) {
-      return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
-    }
+  const headerSecret = request.headers.get('x-telegram-bot-api-secret-token');
+  if (!secretsMatch(webhookSecret, headerSecret)) {
+    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
 
   let update: TelegramUpdate;
@@ -54,7 +70,7 @@ export async function POST(request: Request) {
   }
 
   const query = update.callback_query;
-  if (!query || !query.data || !query.message) {
+  if (!query?.id || !query.data || !query.message?.chat) {
     return NextResponse.json({ ok: true });
   }
 
@@ -74,38 +90,89 @@ export async function POST(request: Request) {
   }
 
   const [, action, orderNumber] = match;
-  const statusLabel = action === 'approve' ? 'Схвалено' : 'Відхилено';
-  const toastText =
-    action === 'approve'
+  let effectiveStatus: 'approved' | 'rejected' = action === 'approve' ? 'approved' : 'rejected';
+  let alreadyProcessed = false;
+
+  const supabase = getSupabaseAdminClient();
+  if (supabase) {
+    try {
+      const { data: updated, error } = await supabase
+        .from('orders')
+        .update({ status: effectiveStatus })
+        .eq('order_number', orderNumber)
+        .eq('status', 'pending')
+        .select('id, status');
+
+      if (error) {
+        console.error('Telegram webhook: Supabase status update failed:', error.code ?? 'unknown');
+        await callTelegram(token, 'answerCallbackQuery', {
+          callback_query_id: query.id,
+          text: 'Не вдалося оновити статус у базі даних. Спробуйте ще раз.',
+          show_alert: true,
+        });
+        return NextResponse.json({ ok: true });
+      }
+
+      if (!updated || updated.length === 0) {
+        const { data: existing, error: lookupError } = await supabase
+          .from('orders')
+          .select('status')
+          .eq('order_number', orderNumber)
+          .maybeSingle();
+
+        if (lookupError) {
+          console.error('Telegram webhook: Supabase lookup failed:', lookupError.code ?? 'unknown');
+          await callTelegram(token, 'answerCallbackQuery', {
+            callback_query_id: query.id,
+            text: 'Не вдалося перевірити статус у базі даних. Спробуйте ще раз.',
+            show_alert: true,
+          });
+          return NextResponse.json({ ok: true });
+        }
+
+        if (existing?.status === 'approved' || existing?.status === 'rejected') {
+          effectiveStatus = existing.status;
+          alreadyProcessed = true;
+        }
+      }
+    } catch (error) {
+      console.error(
+        'Telegram webhook: Supabase request failed:',
+        error instanceof Error ? error.name : 'unknown',
+      );
+      await callTelegram(token, 'answerCallbackQuery', {
+        callback_query_id: query.id,
+        text: 'Помилка з’єднання з базою даних. Спробуйте ще раз.',
+        show_alert: true,
+      });
+      return NextResponse.json({ ok: true });
+    }
+  }
+
+  const statusLabel = effectiveStatus === 'approved' ? 'Схвалено' : 'Відхилено';
+  const toastText = alreadyProcessed
+    ? `Замовлення ${orderNumber} вже має статус: ${statusLabel}`
+    : effectiveStatus === 'approved'
       ? `Замовлення ${orderNumber} схвалено`
       : `Замовлення ${orderNumber} відхилено`;
-
-  // TODO: Update order status in Supabase here when database integration is connected.
 
   const originalText = query.message.text ?? `Замовлення ${orderNumber}`;
   const updatedText = originalText.includes('Статус:')
     ? originalText.replace(/Статус:.*$/, `Статус: ${statusLabel}`)
     : `${originalText}\n\nСтатус: ${statusLabel}`;
 
-  try {
-    await Promise.all([
-      callTelegram(token, 'editMessageText', {
-        chat_id: query.message.chat.id,
-        message_id: query.message.message_id,
-        text: updatedText,
-        reply_markup: { inline_keyboard: [] },
-      }),
-      callTelegram(token, 'answerCallbackQuery', {
-        callback_query_id: query.id,
-        text: toastText,
-      }),
-    ]);
-  } catch (error) {
-    console.error(
-      'Telegram webhook: request failed:',
-      error instanceof Error ? error.name : 'unknown',
-    );
-  }
+  await Promise.all([
+    callTelegram(token, 'editMessageText', {
+      chat_id: query.message.chat.id,
+      message_id: query.message.message_id,
+      text: updatedText,
+      reply_markup: { inline_keyboard: [] },
+    }),
+    callTelegram(token, 'answerCallbackQuery', {
+      callback_query_id: query.id,
+      text: toastText,
+    }),
+  ]);
 
   return NextResponse.json({ ok: true });
 }

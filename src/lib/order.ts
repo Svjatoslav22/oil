@@ -9,6 +9,8 @@ export interface OrderRequest {
 }
 
 export interface OrderLine {
+  productId: string;
+  variantId: string;
   name: string;
   variantLabel: string;
   price: number;
@@ -52,7 +54,14 @@ export function parseOrder(body: unknown): Order | null {
     if (typeof quantity !== 'number' || !Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
       return null;
     }
-    lines.push({ name: product.name, variantLabel: variant.label, price: variant.price, quantity });
+    lines.push({
+      productId: product.id,
+      variantId: variant.id,
+      name: product.name,
+      variantLabel: variant.label,
+      price: variant.price,
+      quantity,
+    });
   }
 
   const total = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);

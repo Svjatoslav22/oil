@@ -29,7 +29,11 @@ describe('parseOrder', () => {
     assert.equal(order.city, 'Львів');
     assert.equal(order.comment, 'Відділення №5');
     assert.equal(order.lines.length, 2);
+    assert.equal(order.lines[0]?.productId, 'flax-oil');
+    assert.equal(order.lines[0]?.variantId, '500ml');
     assert.equal(order.lines[0]?.price, oil500.price);
+    assert.equal(order.lines[1]?.productId, 'flax-cake');
+    assert.equal(order.lines[1]?.variantId, '7-10kg');
     assert.equal(order.lines[1]?.price, cakeVar.price);
     assert.equal(order.total, oil500.price * 2 + cakeVar.price);
   });

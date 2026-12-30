@@ -12,6 +12,7 @@ interface FloatingHeaderProps {
 const NAV_LINKS = [
   { id: 'production', label: 'Виробництво' },
   { id: 'catalog', label: 'Каталог' },
+  // { id: 'reviews', label: 'Відгуки' },
   { id: 'contacts', label: 'Контакти' },
 ] as const;
 
